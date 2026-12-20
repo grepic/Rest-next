@@ -83,7 +83,8 @@ here too.
 | `wordpress` | `wp-json/wp/v2/<type>` (meta `rest_<key>`), `?lang=` for other languages | `wp-json/rest-site/v1/requests`, `…/subscribe` |
 | `drupal` | JSON:API `jsonapi/node/<type>` (fields `field_<type>_<key>`), `/<lang>/jsonapi/…` for other languages | `api/rest/requests?_format=json`, `api/rest/subscribe?_format=json` |
 
-On Drupal, switch on core JSON:API; venue and detail pages use the node id.
+On Drupal, apply the `rest_headless` recipe (`drush recipe ../recipes/rest_headless`:
+core JSON:API, read-only); venue and detail pages use the node id.
 
 ## Run
 
