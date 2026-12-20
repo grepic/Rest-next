@@ -14,7 +14,8 @@ const item = (section: string, title: string, fields: Record<string, string>, id
 
 describe('languages', () => {
   it('reads REST_LANGUAGES with the first as default', () => {
-    expect(languages({})).toEqual(['cs']);
+    expect(languages({})).toEqual(['en']);
+    expect(languages({ REST_LANGUAGES: 'en,es' })).toEqual(['en', 'es']);
     expect(languages({ REST_LANGUAGES: 'cs, en,de,xx' })).toEqual(['cs', 'en', 'de']);
   });
   it('strips and adds prefixes', () => {
@@ -27,11 +28,13 @@ describe('languages', () => {
     expect(localPath('en', '/menu', langs)).toBe('/en/menu');
     expect(localPath('en', '/', langs)).toBe('/en');
     expect(localPath('cs', '/menu', langs)).toBe('/menu');
-    expect(localPath('de', 'https://wolt.com/', langs)).toBe('https://wolt.com/');
+    expect(localPath('de', 'https://www.doordash.com/', langs)).toBe('https://www.doordash.com/');
   });
   it('translates texts and falls back to the key', () => {
-    expect(t('de', 'orderOn', 'Wolt')).toBe('Bestellen über Wolt');
-    expect(t('en', 'section.akce')).toBe('Events');
+    expect(t('de', 'orderOn', 'DoorDash')).toBe('Bestellen über DoorDash');
+    expect(t('es', 'orderOn', 'DoorDash')).toBe('A domicilio con DoorDash');
+    expect(t('en', 'orderOn', 'DoorDash')).toBe('Delivery with DoorDash');
+    expect(t('en', 'section.events')).toBe('Events');
     expect(t('en', 'no.such.key')).toBe('no.such.key');
   });
 });
@@ -42,15 +45,17 @@ describe('dishes and allergens', () => {
     expect(parseDiets('Vegan, gluten-free, unknown')).toEqual(['vegan', 'gluten_free']);
     expect(allergenName(9, 'de')).toBe('Sellerie');
     expect(priceNumber('1 290,50 Kč')).toBe('1290.50');
-    expect(priceNumber('289,- Kč')).toBe('289');
+    expect(priceNumber('289,- Kč')).toBe('289.00');
+    expect(priceNumber('$1,290')).toBe('1290.00');
+    expect(priceNumber('Market price')).toBe('');
   });
   it('groups dishes of one menu by section in order', () => {
     const menu = item('menu', 'Lístek', {}, 'm1');
     const dishes = [
-      item('jidla', 'Kachna', { menu: 'm1', section: 'Hlavní', weight: '11' }),
-      item('jidla', 'Polévka', { menu: 'm1', section: 'Polévky', weight: '1' }),
-      item('jidla', 'Svíčková', { menu: 'm1', section: 'Hlavní', weight: '10' }),
-      item('jidla', 'Jinde', { menu: 'm2', section: 'Hlavní', weight: '0' }),
+      item('dishes', 'Kachna', { menu: 'm1', section: 'Hlavní', weight: '11' }),
+      item('dishes', 'Polévka', { menu: 'm1', section: 'Polévky', weight: '1' }),
+      item('dishes', 'Svíčková', { menu: 'm1', section: 'Hlavní', weight: '10' }),
+      item('dishes', 'Jinde', { menu: 'm2', section: 'Hlavní', weight: '0' }),
     ];
     expect(groupDishes(dishes, menu).map(([s, l]) => [s, l.map((d) => d.title)])).toEqual([['Polévky', ['Polévka']], ['Hlavní', ['Svíčková', 'Kachna']]]);
   });
@@ -79,22 +84,22 @@ describe('events, notices, jobs', () => {
   });
   it('keeps upcoming events, soonest first', () => {
     const list = [
-      item('akce', 'Later', { start: '2026-12-30T19:00' }),
-      item('akce', 'Past', { start: '2026-12-01T19:00' }),
-      item('akce', 'Running', { start: '2026-12-20T11:00', end: '2026-12-20T23:00' }),
+      item('events', 'Later', { start: '2026-12-30T19:00' }),
+      item('events', 'Past', { start: '2026-12-01T19:00' }),
+      item('events', 'Running', { start: '2026-12-20T11:00', end: '2026-12-20T23:00' }),
     ];
     expect(upcoming(list, now).map((e) => e.title)).toEqual(['Running', 'Later']);
   });
   it('finds notices for a day or from a day on', () => {
     const list = [
-      item('oznameni', 'Today', { from: '2026-12-20' }),
-      item('oznameni', 'Holidays', { from: '2026-12-24', to: '2026-12-26' }),
-      item('oznameni', 'Old', { from: '2026-12-01', to: '2026-12-02' }),
+      item('notices', 'Today', { from: '2026-12-20' }),
+      item('notices', 'Holidays', { from: '2026-12-24', to: '2026-12-26' }),
+      item('notices', 'Old', { from: '2026-12-01', to: '2026-12-02' }),
     ];
     expect(noticesOn(list, '2026-12-20').map((n) => n.title)).toEqual(['Today']);
     expect(noticesOn(list, '2026-12-25').map((n) => n.title)).toEqual(['Holidays']);
     expect(noticesOn(list, '2026-12-20', true).map((n) => n.title)).toEqual(['Today', 'Holidays']);
-    expect(openJobs([item('prace', 'A', { valid_through: '2026-12-19' }), item('prace', 'B', {})], '2026-12-20').map((j) => j.title)).toEqual(['B']);
+    expect(openJobs([item('jobs', 'A', { valid_through: '2026-12-19' }), item('jobs', 'B', {})], '2026-12-20').map((j) => j.title)).toEqual(['B']);
   });
 });
 
@@ -117,7 +122,7 @@ describe('sources in other languages', () => {
     ];
     let n = 0;
     const src = new DrupalSource({ baseUrl: 'https://cms.test', fetch: async () => new Response(JSON.stringify(pages[n++])) });
-    const list = await src.list(section('oznameni'));
+    const list = await src.list(section('notices'));
     expect(list.map((i) => [i.title, i.fields.closed ?? '', i.fields.banner ?? ''])).toEqual([['Zavřeno', '1', ''], ['Otevřeno', '', '']]);
   });
   it('posts newsletter sign-ups to the CMS', async () => {
@@ -133,9 +138,9 @@ describe('sources in other languages', () => {
 describe('structured data', () => {
   const ctx = { url: (p: string) => `https://lipa.test${p}`, siteName: 'Skupina Lípa', lang: 'cs' };
   it('describes a venue with opening and holiday hours', () => {
-    const venue = item('podniky', 'Bistro', { hours: 'Po–Pá 11:00–23:00', address: 'Lipová 12\nPraha' }, 'v1');
-    const notice = item('oznameni', 'Zavřeno', { from: '2026-12-24', closed: '1' });
-    const ld = jsonLd(venue, section('podniky'), { ...ctx, notices: [notice] }) as Record<string, any>;
+    const venue = item('locations', 'Bistro', { hours: 'Po–Pá 11:00–23:00', address: 'Lipová 12\nPraha' }, 'v1');
+    const notice = item('notices', 'Zavřeno', { from: '2026-12-24', closed: '1' });
+    const ld = jsonLd(venue, section('locations'), { ...ctx, notices: [notice] }) as Record<string, any>;
     expect(ld['@type']).toBe('Restaurant');
     expect(ld.openingHoursSpecification).toHaveLength(1);
     expect(ld.openingHours).toBeUndefined();
@@ -144,16 +149,16 @@ describe('structured data', () => {
   });
   it('describes a menu with sections, prices and diets', () => {
     const menu = item('menu', 'Lístek', {}, 'm1');
-    const dishes = [item('jidla', 'Rizoto', { menu: 'm1', section: 'Hlavní', price: '235 Kč', diet: 'vegetarian' })];
+    const dishes = [item('dishes', 'Rizoto', { menu: 'm1', section: 'Hlavní', price: '235 Kč', diet: 'vegetarian' })];
     const ld = jsonLd(menu, section('menu'), { ...ctx, dishes }) as Record<string, any>;
-    expect(ld.hasMenuSection[0].hasMenuItem[0]).toEqual({ '@type': 'MenuItem', name: 'Rizoto', suitableForDiet: ['https://schema.org/VegetarianDiet'], offers: { '@type': 'Offer', price: '235', priceCurrency: 'CZK' } });
+    expect(ld.hasMenuSection[0].hasMenuItem[0]).toEqual({ '@type': 'MenuItem', name: 'Rizoto', suitableForDiet: ['https://schema.org/VegetarianDiet'], offers: { '@type': 'Offer', price: '235.00', priceCurrency: 'CZK' } });
   });
   it('describes events and jobs', () => {
-    const venue = item('podniky', 'Vinárna', { address: 'Sklepní 4' }, 'v2');
-    const ev = jsonLd(item('akce', 'Degustace', { venue: 'v2', start: '2026-12-27T19:00', price: '690 Kč' }), section('akce'), { ...ctx, venues: [venue] }) as Record<string, any>;
-    expect(ev.startDate).toBe('2026-12-27T18:00:00.000Z');
+    const venue = item('locations', 'Vinárna', { address: 'Sklepní 4' }, 'v2');
+    const ev = jsonLd(item('events', 'Degustace', { venue: 'v2', start: '2026-12-27T19:00', price: '690 Kč' }), section('events'), { ...ctx, venues: [venue] }) as Record<string, any>;
+    expect(ev.startDate).toBe('2026-12-28T01:00:00.000Z');
     expect(ev.location.name).toBe('Vinárna');
-    const job = jsonLd(item('prace', 'Kuchař', { venue: 'v2', employment: 'FULL_TIME' }), section('prace'), { ...ctx, venues: [venue] }) as Record<string, any>;
+    const job = jsonLd(item('jobs', 'Kuchař', { venue: 'v2', employment: 'FULL_TIME' }), section('jobs'), { ...ctx, venues: [venue] }) as Record<string, any>;
     expect(job['@type']).toBe('JobPosting');
     expect(job.datePosted).toBe('2026-12-01');
   });
@@ -162,9 +167,9 @@ describe('structured data', () => {
 describe('demo content', () => {
   it('has dishes, events, notices and jobs', async () => {
     const src = new DemoSource(new Date('2026-12-20T10:00:00Z'));
-    expect((await src.list(section('jidla'))).length).toBeGreaterThan(5);
-    expect(upcoming(await src.list(section('akce')), new Date('2026-12-20T10:00:00Z')).map((e) => e.title)).toEqual(['Degustace moravských vín', 'Zabijačkové hody']);
-    expect((await src.list(section('oznameni'))).length).toBe(2);
+    expect((await src.list(section('dishes'))).length).toBeGreaterThan(5);
+    expect(upcoming(await src.list(section('events')), new Date('2026-12-20T10:00:00Z')).map((e) => e.title)).toEqual(['Oregon pinot noir dinner', 'Live jazz brunch']);
+    expect((await src.list(section('notices'))).length).toBe(2);
     expect((await src.subscribe('x')).ok).toBe(false);
   });
 });

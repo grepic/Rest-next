@@ -1,15 +1,23 @@
+import { siteConfig } from '@/lib/config';
 import { groupDishes } from '@/lib/content';
-import { allergenName, dietName, parseAllergens, parseDiets } from '@/lib/food';
+import { allergenName, dietName, parseAllergens, parseDiets, parseUsAllergens, usAllergenName } from '@/lib/food';
 import { t } from '@/lib/i18n';
 import { currentLang } from '@/lib/lang';
 import type { Item } from '@/lib/types';
 
-/** A menu's dishes by section with price, portion, diet labels and allergens, then the legend. */
+/**
+ * A menu's dishes by section with price, portion, calories, diet labels and allergens.
+ * US market: "Contains: milk, wheat", the allergy notice, the raw-food advisory and the
+ * calorie statement. EU market: allergen numbers and the 1–14 legend.
+ */
 export async function Dishes({ menu, dishes }: { menu: Item; dishes: Item[] }) {
   const lang = await currentLang();
+  const us = siteConfig().market === 'us';
   const groups = groupDishes(dishes, menu);
   if (!groups.length) return null;
   const used = new Set<number>();
+  let raw = false;
+  let kcal = false;
   return (
     <div className="dishes">
       {groups.map(([name, list]) => (
@@ -17,33 +25,42 @@ export async function Dishes({ menu, dishes }: { menu: Item; dishes: Item[] }) {
           {name && <h2>{name}</h2>}
           <ul className="dish-list">
             {list.map((d) => {
-              const allergens = parseAllergens(d.fields.allergens);
-              allergens.forEach((n) => used.add(n));
-              const diets = parseDiets(d.fields.diet).map((k) => dietName(k, lang));
-              const info = [d.fields.portion, diets.join(', ')].filter(Boolean).join(' · ');
+              const f = d.fields;
+              const isRaw = f.raw === '1';
+              raw ||= isRaw;
+              kcal ||= !!f.calories;
+              const diets = parseDiets(f.diet).map((k) => dietName(k, lang));
+              const info = [f.portion, f.calories ? t(lang, 'cal', Number(f.calories).toLocaleString('en-US')) : '', diets.join(', ')].filter(Boolean).join(' · ');
+              let allergens: React.ReactNode = null;
+              if (us) {
+                const keys = parseUsAllergens(f.allergens);
+                if (keys.length) allergens = <span className="allergens">{t(lang, 'contains', keys.map((k) => usAllergenName(k, lang)).join(', '))}</span>;
+              } else {
+                const nums = parseAllergens(f.allergens);
+                nums.forEach((n) => used.add(n));
+                if (nums.length) allergens = <abbr title={nums.map((n) => allergenName(n, lang)).join(', ')} className="allergens">({nums.join(', ')})</abbr>;
+              }
               return (
                 <li key={d.id}>
-                  <div className="dish-head"><span className="dish-name">{d.title}</span><span className="dish-price">{d.fields.price}</span></div>
+                  <div className="dish-head"><span className="dish-name">{d.title}{isRaw ? '*' : ''}</span><span className="dish-price">{f.price}</span></div>
                   {d.summary && <p>{d.summary}</p>}
-                  {(info || allergens.length > 0) && (
-                    <p className="meta">
-                      {info}
-                      {allergens.length > 0 && <> <abbr title={allergens.map((n) => allergenName(n, lang)).join(', ')} className="allergens">({allergens.join(', ')})</abbr></>}
-                    </p>
-                  )}
+                  {(info || allergens) && <p className="meta">{info}{info && allergens ? ' ' : ''}{allergens}</p>}
                 </li>
               );
             })}
           </ul>
         </section>
       ))}
-      {used.size > 0 && (
+      {us && <p className="meta allergy-notice">{t(lang, 'allergyNotice')}</p>}
+      {!us && used.size > 0 && (
         <details className="allergen-legend">
           <summary>{t(lang, 'allergens')}</summary>
           <p className="meta">{t(lang, 'allergenNote')}</p>
           <ol>{Array.from({ length: 14 }, (_, i) => i + 1).map((n) => <li key={n} value={n}>{allergenName(n, lang)}</li>)}</ol>
         </details>
       )}
+      {raw && <p className="meta">{t(lang, 'rawAdvisory')}</p>}
+      {kcal && <p className="meta">{t(lang, 'calorieNote')}</p>}
     </div>
   );
 }

@@ -22,7 +22,7 @@ export async function listOf(path: string, lang?: Lang): Promise<Item[]> {
 }
 
 export async function venues(lang?: Lang): Promise<Item[]> {
-  return createSource().list(section('podniky'), lang);
+  return createSource().list(section('locations'), lang);
 }
 
 export async function currentMenus(venue?: Item, now = new Date(), lang?: Lang): Promise<Item[]> {
@@ -35,7 +35,7 @@ export async function currentMenus(venue?: Item, now = new Date(), lang?: Lang):
 export function groupDishes(dishes: Item[], menu: Item): Array<[string, Item[]]> {
   const list = dishes
     .filter((d) => d.fields.menu === menu.id)
-    .sort((a, b) => (+(a.fields.weight ?? 0) - +(b.fields.weight ?? 0)) || a.title.localeCompare(b.title, 'cs'));
+    .sort((a, b) => (+(a.fields.weight ?? 0) - +(b.fields.weight ?? 0)) || a.title.localeCompare(b.title));
   const groups = new Map<string, Item[]>();
   for (const d of list) {
     const key = d.fields.section ?? '';

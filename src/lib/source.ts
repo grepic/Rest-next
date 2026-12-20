@@ -5,7 +5,7 @@ import { WordPressSource } from './sources/wordpress';
 import { languages } from './i18n';
 import type { Source } from './types';
 
-export const TIME_ZONE = process.env.REST_TIMEZONE || 'Europe/Prague';
+export const TIME_ZONE = process.env.REST_TIMEZONE || 'America/Chicago';
 
 export function createSource(config: SiteConfig = siteConfig()): Source {
   const options = { baseUrl: config.cmsUrl, revalidate: config.revalidate, defaultLang: languages()[0] };

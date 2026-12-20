@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const c = siteConfig();
   const langs = languages();
   const source = createSource(c);
-  const paths = ['/', '/rezervace'];
+  const paths = ['/', '/reservations'];
   for (const s of c.sections.filter((x) => x.listed !== false)) {
     paths.push(`/${s.path}`);
     for (const i of await source.list(s)) paths.push(`/${s.path}/${i.slug}`);

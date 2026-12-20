@@ -1,29 +1,34 @@
 import { isSafeUrl, lines } from '@/lib/format';
 import { t } from '@/lib/i18n';
 import { currentLang } from '@/lib/lang';
+import { ORDER_SERVICES } from '@/lib/reviews';
 import type { Item } from '@/lib/types';
 
-const SERVICES: Array<[string, string]> = [['order_wolt', 'Wolt'], ['order_foodora', 'Foodora'], ['order_bolt_food', 'Bolt Food'], ['order_eshop', '']];
-
 export function hasOrdering(venue: Item): boolean {
-  return SERVICES.some(([k]) => isSafeUrl(venue.fields[k])) || !!venue.fields.pickup_hours;
+  const f = venue.fields;
+  return ORDER_SERVICES.some(([k]) => isSafeUrl(f[k])) || isSafeUrl(f.waitlist_url) || !!f.pickup_hours || !!f.delivery_note;
 }
 
-/** Delivery and takeaway links of a venue (rest_ordering in the CMS). */
+/** Pickup and delivery: own online ordering first, then DoorDash, Uber Eats, Grubhub and ezCater (rest_ordering). */
 export async function Ordering({ venue }: { venue: Item }) {
   const lang = await currentLang();
-  const links = SERVICES.filter(([k]) => isSafeUrl(venue.fields[k]));
-  const pickup = lines(venue.fields.pickup_hours);
+  const f = venue.fields;
+  const links = ORDER_SERVICES.filter(([k]) => isSafeUrl(f[k]));
+  const pickup = lines(f.pickup_hours);
+  const label = (k: string, name: string) => k === 'order_online' ? t(lang, 'orderOnline') : k === 'order_catering' ? t(lang, 'orderCatering') : t(lang, 'orderOn', name);
   return (
     <div className="ordering">
-      {links.length > 0 && (
+      {(links.length > 0 || isSafeUrl(f.waitlist_url)) && (
         <p className="actions-row">
-          {links.map(([k, name]) => (
-            <a key={k} className="button" href={venue.fields[k]} rel="noopener">{name ? t(lang, 'orderOn', name) : t(lang, 'orderOnline')}</a>
+          {links.map(([k, name], i) => (
+            <a key={k} className={i ? 'button button-alt' : 'button'} href={f[k]} rel="noopener" data-service={k.replace('order_', '')}>{label(k, name)}</a>
           ))}
+          {isSafeUrl(f.waitlist_url) && <a className="button button-alt" href={f.waitlist_url} rel="noopener">{t(lang, 'waitlist')}</a>}
         </p>
       )}
       {pickup.length > 0 && <p className="meta">{t(lang, 'pickup')}: {pickup.join(', ')}</p>}
+      {f.curbside === '1' && <p className="meta">{t(lang, 'curbside')}</p>}
+      {f.delivery_note && <p className="meta">{f.delivery_note}</p>}
     </div>
   );
 }

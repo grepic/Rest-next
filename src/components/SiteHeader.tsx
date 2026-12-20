@@ -8,7 +8,7 @@ export async function SiteHeader({ name, sections }: { name: string; sections: S
   const path = await currentPath();
   const langs = languages();
   const lp = (p: string) => localPath(lang, p, langs);
-  const nav = sections.filter((s) => ['podniky', 'menu', 'akce', 'pronajem', 'apartmany'].includes(s.path));
+  const nav = sections.filter((s) => ['locations', 'menu', 'events', 'catering', 'private-events', 'stay'].includes(s.path));
   const has = (p: string) => sections.some((s) => s.path === p);
   return (
     <header className="site-header">
@@ -18,8 +18,8 @@ export async function SiteHeader({ name, sections }: { name: string; sections: S
           <ul>{nav.map((s) => <li key={s.path}><Link href={lp(`/${s.path}`)}>{t(lang, `section.${s.path}`)}</Link></li>)}</ul>
         </nav>
         <nav className="actions" aria-label={t(lang, 'quickLinks')}>
-          <Link className="button" href={lp('/rezervace')}>{t(lang, 'booking')}</Link>
-          {has('poukazy') && <Link className="button button-alt" href={lp('/poukazy')}>{t(lang, 'vouchers')}</Link>}
+          <Link className="button" href={lp('/reservations')}>{t(lang, 'booking')}</Link>
+          {has('gift-cards') && <Link className="button button-alt" href={lp('/gift-cards')}>{t(lang, 'vouchers')}</Link>}
         </nav>
         {langs.length > 1 && (
           <nav className="lang-switch" aria-label={t(lang, 'language')}>

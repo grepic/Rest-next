@@ -1,8 +1,10 @@
 # rest-next
 
 Server-rendered Next.js frontend for the **rest-wordpress** and **rest-drupal**
-starters: restaurants, bars, cafés and venue groups. Czech by default, three
-switchable designs, and one reservation form that sends to either CMS.
+starters: restaurants, bars, cafés and restaurant groups. Built for US
+restaurants by default (English and Spanish, USD, the 9 major allergens,
+12-hour clock), three switchable designs, and one reservation and inquiry form
+that sends to either CMS.
 
 *Česky níže.*
 
@@ -10,41 +12,51 @@ switchable designs, and one reservation form that sends to either CMS.
 
 | `REST_THEME` | Look |
 |---|---|
-| `klid` | Lots of white space, serif headings, short texts |
-| `bistro` | Warm colours, rounded cards, photos first |
-| `noc` | Dark with a gold accent, for bars and wine bars |
+| `calm` | Lots of white space, serif headings, short texts |
+| `bistro` | Warm colors, rounded cards, photos first |
+| `night` | Dark with a gold accent, for bars and wine bars |
 
-`/designy` shows all three with the same content. `tests/themes.test.ts`
-checks every text colour against its background for WCAG AA contrast.
+`/designs` shows all three with the same content. `tests/themes.test.ts`
+checks every text color against its background for WCAG AA contrast.
 
 ## What a site gets
 
-- Home: the group's venues, booking form next to gift vouchers, venue hire,
-  apartments.
-- Venue pages with the same headings in the same order: visit us, today's
-  menu, menus, booking, vouchers, venue hire, apartments, other venues.
-- Only current menus (dates from/to), PDF downloads.
-- `/rezervace`: one phone-friendly form for tables, vouchers, venue hire and
-  apartments. It is checked on the server, then sent to the CMS, which
-  validates it again, stores it and emails the venue and the guest. Works
-  without JavaScript; honeypot and timing instead of a CAPTCHA.
-- Menu pages list dishes by section with price, portion, diet labels and the
-  14 EU allergens, with a legend.
-- Events (`/akce`, upcoming only), job offers (`/prace`), holiday hours on the
-  venue page and as a banner on every page.
-- Delivery buttons (Wolt, Foodora, Bolt Food, own e-shop) and takeaway hours;
-  an outside booking system (Restu, Reservio, TheFork) replaces the form when
-  the venue has its link.
+- Home: an "Order online" button when a location has its own ordering, the
+  locations, booking form next to gift cards, catering, private dining, rewards.
+- Location pages with the same headings in the same order: find us (cuisine,
+  price range, hours, accessibility), holiday hours, today's specials, menus,
+  order pickup and delivery, booking, events, gift cards, catering, private
+  dining, stay, guest quotes and review links, rewards, other locations.
+- Ordering: your own online ordering first (Toast, Square, ChowNow, Olo: no
+  commission), then DoorDash, Uber Eats, Grubhub and ezCater for catering;
+  pickup hours, curbside, a delivery note and a waitlist link. An outside
+  booking system (OpenTable, Resy, Tock, SevenRooms, Yelp) replaces the form.
+- Menus: brunch, lunch, dinner, happy hour, kids, drinks and more, with served
+  times; only current menus show; PDF downloads.
+- Dishes by section with price, portion, calories, diet labels (vegan, gluten
+  free, dairy free, halal, kosher…) and "Contains: milk, wheat" from the 9 US
+  major allergens, plus the allergy notice, the raw or undercooked advisory and
+  the 2,000-calorie statement. `REST_MARKET=eu` or `cz` shows the 14 EU
+  allergens as numbers with a legend instead.
+- `/reservations`: one phone-friendly form for tables, gift cards, private
+  events, catering and rooms. Checked on the server, then sent to the CMS,
+  which validates it again, stores it and emails the location and the guest.
+  Works without JavaScript; honeypot and timing instead of a CAPTCHA.
+- Gift cards (eGift or physical, balance link), catering packages (serves,
+  price per person, lead time, order link), private dining (capacity,
+  minimum), events, careers, holiday hours as a banner on every page.
+- Reviews: "Review us on Google / Yelp / Tripadvisor / OpenTable" links (only
+  to the real platforms) and guest quotes published only with consent; no
+  self-made star ratings in structured data.
+- Rewards program block (`REST_LOYALTY_URL`, Toast, Square, Thanx, Punchh…).
 - Newsletter sign-up in the footer with consent; the CMS sends the
   confirmation email.
-- Several languages: `REST_LANGUAGES=cs,en,de` serves `/`, `/en/…` and
-  `/de/…`, with a language switch, `<html lang>`, hreflang links in pages and
-  in the sitemap. Content comes translated from the CMS (Drupal content
-  translation, Polylang or WPML); the built-in demo content is Czech only.
-- Structured data: Restaurant with opening hours read from plain text
-  ("Po–Pá 11:00–23:00") and holiday hours, Menu with sections, items, prices
-  and diets, Event, JobPosting, Offer, EventVenue, Organization with its
-  venues. Canonical links and Open Graph on every page.
+- Languages: `REST_LANGUAGES=en,es` serves `/` and `/es/…` with a language
+  switch, `<html lang>` and hreflang; Czech and German stay available.
+- Structured data: Restaurant with cuisine, price range, opening hours read
+  from plain text ("Mon thru Thu 11am–10pm"), holiday hours, OrderAction and
+  review pages; Menu with sections, items, USD prices, calories and diets;
+  Event, JobPosting, Offer, EventVenue, Organization with its locations.
 
 Each feature shows only when its section is on (`REST_SECTIONS`) and the CMS
 has content for it, so switching a plugin or module off in the CMS hides it
@@ -75,11 +87,11 @@ checks that every page answers.
 
 ## Česky
 
-Next.js frontend pro restaurace a skupiny podniků, napojitelný na WordPress
-i Drupal. Tři designy (`klid`, `bistro`, `noc`), stránky podniků se stejnými
-sekcemi, aktuální menu, dárkové poukazy hned vedle rezervací, pronájem prostor,
-ubytování a jeden formulář pro rezervace a poptávky, který funguje i bez
-JavaScriptu. Dále jídla s cenami a alergeny, akce, nabídky práce, mimořádná
-otevírací doba, tlačítka rozvozu (Wolt, Foodora, Bolt Food), newsletter,
-čeština, angličtina a němčina (`REST_LANGUAGES=cs,en,de`) a strukturovaná data
-pro vyhledávače (otevírací doba, menu s cenami, akce, pracovní nabídky).
+Next.js frontend pro restaurace a skupiny restaurací, napojitelný na WordPress
+i Drupal, výchozí nastavení pro USA: angličtina a španělština, USD, 9 hlavních
+US alergenů, 12hodinový čas. Tři designy (`calm`, `bistro`, `night`), stránky
+podniků se stejnými sekcemi, vlastní objednávky a rozvoz (DoorDash, Uber Eats,
+Grubhub, ezCater), rezervace přes formulář nebo OpenTable/Resy/Tock, dárkové
+karty, catering, soukromé akce, recenze, věrnostní program, kalorie a
+strukturovaná data pro vyhledávače. Pro evropské podniky `REST_MARKET=cz`
+(14 alergenů EU) a `REST_LANGUAGES=cs,en,de`.

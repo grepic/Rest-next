@@ -27,7 +27,7 @@ export default async function SectionPage({ params }: Props) {
   if (!s) notFound();
   const { lang, lp } = await i18n();
   const raw = s.path === 'menu' ? await currentMenus(undefined, new Date(), lang) : await createSource().list(s, lang);
-  const items = s.path === 'akce' ? upcoming(raw) : s.path === 'prace' ? openJobs(raw, todayIn(TIME_ZONE)) : raw;
+  const items = s.path === 'events' ? upcoming(raw) : s.path === 'jobs' ? openJobs(raw, todayIn(TIME_ZONE)) : raw;
   return (
     <div className="wrap">
       <header className="page-head">

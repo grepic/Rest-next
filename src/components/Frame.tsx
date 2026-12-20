@@ -13,7 +13,7 @@ export async function Frame({ theme, name, sections, children, before }: {
   theme: Theme; name: string; sections: Section[]; children: React.ReactNode; before?: React.ReactNode;
 }) {
   const lang = await currentLang();
-  const banners = noticesOn(await listOf('oznameni', lang), todayIn(TIME_ZONE)).filter((n) => n.fields.banner);
+  const banners = noticesOn(await listOf('notices', lang), todayIn(TIME_ZONE)).filter((n) => n.fields.banner);
   return (
     <div className="theme-root" data-theme={theme}>
       <a className="skip-link" href="#main">{t(lang, 'skip')}</a>

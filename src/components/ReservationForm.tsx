@@ -7,7 +7,7 @@ import { TYPES } from '@/lib/request';
 
 export interface VenueOption { ref: string; title: string }
 
-export function ReservationForm({ lang = 'cs', venues, venue = '', type = 'table', item = '', itemTitle = '', today, started, title }: {
+export function ReservationForm({ lang = 'en', venues, venue = '', type = 'table', item = '', itemTitle = '', today, started, title }: {
   lang?: Lang; venues: VenueOption[]; venue?: string; type?: string; item?: string; itemTitle?: string; today: string; started: string; title?: string;
 }) {
   title ??= t(lang, 'bookingTitle');
@@ -24,7 +24,7 @@ export function ReservationForm({ lang = 'cs', venues, venue = '', type = 'table
 
   if (state.status === 'sent') {
     return (
-      <section className="request" id="rezervace">
+      <section className="request" id="reservations">
         <h2>{title}</h2>
         <p className="notice" role="status">{t(lang, 'thanks')}</p>
       </section>
@@ -32,7 +32,7 @@ export function ReservationForm({ lang = 'cs', venues, venue = '', type = 'table
   }
 
   return (
-    <section className="request" id="rezervace">
+    <section className="request" id="reservations">
       <h2>{title}</h2>
       {state.status === 'error' && (
         <div className="errors" role="alert">

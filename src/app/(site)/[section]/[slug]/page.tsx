@@ -6,8 +6,8 @@ import { Dishes } from '@/components/Dishes';
 import { JsonLd, jsonLd } from '@/components/JsonLd';
 import { siteConfig } from '@/lib/config';
 import { listOf, venues } from '@/lib/content';
-import { czDate, isSafeUrl, lines } from '@/lib/format';
-import { t } from '@/lib/i18n';
+import { dayDate, isSafeUrl, lines } from '@/lib/format';
+import { LOCALES, t } from '@/lib/i18n';
 import { currentLang, i18n } from '@/lib/lang';
 import { absUrl, pageMeta } from '@/lib/seo';
 import { createSource } from '@/lib/source';
@@ -35,7 +35,7 @@ export default async function DetailPage({ params }: Props) {
   const { lang, lp } = await i18n();
   const { s, item } = found;
   const f = item.fields;
-  const [dishes, venueList] = await Promise.all([s.path === 'menu' ? listOf('jidla', lang) : [], ['akce', 'prace'].includes(s.path) ? venues(lang) : []]);
+  const [dishes, venueList] = await Promise.all([s.path === 'menu' ? listOf('dishes', lang) : [], ['events', 'jobs'].includes(s.path) ? venues(lang) : []]);
   const cta = action(item, lang, lp);
   const amenities = lines(f.amenities);
   const m = meta(item, lang);
@@ -47,7 +47,7 @@ export default async function DetailPage({ params }: Props) {
         <nav className="breadcrumb" aria-label={t(lang, 'breadcrumb')}><Link href={lp('/')}>{t(lang, 'home')}</Link> / <Link href={lp(`/${s.path}`)}>{t(lang, `section.${s.path}`)}</Link></nav>
         <h1>{item.title}</h1>
         {m && <p className="lead">{m}</p>}
-        {s.path === 'menu' && (f.valid_from || f.valid_to) && <p className="meta">{t(lang, 'valid')} {f.valid_from && `${t(lang, 'from')} ${czDate(f.valid_from)}`} {f.valid_to && `${t(lang, 'to')} ${czDate(f.valid_to)}`}</p>}
+        {s.path === 'menu' && (f.valid_from || f.valid_to) && <p className="meta">{t(lang, 'valid')} {f.valid_from && `${t(lang, 'from')} ${dayDate(f.valid_from, LOCALES[lang])}`} {f.valid_to && `${t(lang, 'to')} ${dayDate(f.valid_to, LOCALES[lang])}`}</p>}
       </header>
       <div className="detail">
         <div>

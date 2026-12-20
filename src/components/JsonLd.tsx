@@ -1,7 +1,9 @@
 import { instant } from '@/lib/content';
 import { parseDiets, DIETS, priceCurrency, priceNumber } from '@/lib/food';
 import { hoursSchema } from '@/lib/hours';
-import { lines } from '@/lib/format';
+import { isSafeUrl, lines } from '@/lib/format';
+import { ORDER_SERVICES, reviewLinks } from '@/lib/reviews';
+import { siteConfig } from '@/lib/config';
 import type { Item, Section } from '@/lib/types';
 import { TIME_ZONE } from '@/lib/source';
 
@@ -29,7 +31,7 @@ export function organization(ctx: LdContext): Record<string, unknown> {
     '@type': 'Organization',
     name: ctx.siteName,
     url: ctx.url('/'),
-    subOrganization: (ctx.venues ?? []).map((v) => ({ '@type': v.fields.kind || 'Restaurant', name: v.title, url: ctx.url(`/podniky/${v.slug}`) })),
+    subOrganization: (ctx.venues ?? []).map((v) => ({ '@type': v.fields.kind || 'Restaurant', name: v.title, url: ctx.url(`/locations/${v.slug}`) })),
   });
 }
 
@@ -39,7 +41,7 @@ export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<str
   const base = { '@context': 'https://schema.org', '@type': section.schema, name: item.title, url, inLanguage: ctx.lang, description: item.summary || undefined };
   const org = { '@type': 'Organization', name: ctx.siteName, url: ctx.url('/') };
   switch (section.path) {
-    case 'podniky': {
+    case 'locations': {
       const spec = hoursSchema(f.hours);
       return clean({
         ...base,
@@ -59,7 +61,10 @@ export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<str
         })),
         acceptsReservations: f.booking_url || 'True',
         hasMenu: ctx.url('/menu'),
-        sameAs: [f.instagram, f.facebook].filter(Boolean),
+        servesCuisine: f.cuisine ? f.cuisine.split(',').map((c) => c.trim()).filter(Boolean) : undefined,
+        priceRange: f.price_range || undefined,
+        potentialAction: ORDER_SERVICES.some(([k]) => isSafeUrl(f[k])) ? { '@type': 'OrderAction', target: ORDER_SERVICES.map(([k]) => f[k]).filter((u) => isSafeUrl(u)) } : undefined,
+        sameAs: [f.instagram, f.facebook, ...reviewLinks(f).map((l) => l.url)].filter(Boolean),
         parentOrganization: org,
       });
     }
@@ -78,12 +83,13 @@ export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<str
             name: d.title,
             description: d.summary || undefined,
             suitableForDiet: parseDiets(d.fields.diet).map((k) => DIETS[k].schema).filter(Boolean),
-            offers: priceNumber(d.fields.price) ? { '@type': 'Offer', price: priceNumber(d.fields.price), priceCurrency: priceCurrency(d.fields.price) } : undefined,
+            offers: priceNumber(d.fields.price) ? { '@type': 'Offer', price: priceNumber(d.fields.price), priceCurrency: priceCurrency(d.fields.price, siteConfig().currency) } : undefined,
+            nutrition: d.fields.calories ? { '@type': 'NutritionInformation', calories: `${d.fields.calories} calories` } : undefined,
           })),
         })),
       });
     }
-    case 'akce': {
+    case 'events': {
       const venue = (ctx.venues ?? []).find((v) => v.id === f.venue);
       return clean({
         ...base,
@@ -92,11 +98,11 @@ export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<str
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
         location: venue ? clean({ '@type': 'Place', name: venue.title, address: lines(venue.fields.address).join(', ') || undefined }) : undefined,
-        offers: priceNumber(f.price) ? { '@type': 'Offer', price: priceNumber(f.price), priceCurrency: priceCurrency(f.price), url: f.booking_url || url } : undefined,
+        offers: priceNumber(f.price) ? { '@type': 'Offer', price: priceNumber(f.price), priceCurrency: priceCurrency(f.price, siteConfig().currency), url: f.booking_url || url } : undefined,
         organizer: org,
       });
     }
-    case 'prace': {
+    case 'jobs': {
       const venue = (ctx.venues ?? []).find((v) => v.id === f.venue);
       return clean({
         '@context': 'https://schema.org', '@type': 'JobPosting',
@@ -106,12 +112,13 @@ export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<str
         validThrough: f.valid_through,
         employmentType: f.employment,
         hiringOrganization: org,
-        jobLocation: venue ? { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: lines(venue.fields.address).join(', '), addressCountry: 'CZ' } } : undefined,
+        jobLocation: venue ? { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: lines(venue.fields.address).join(', '), addressCountry: { us: 'US', eu: undefined, cz: 'CZ' }[siteConfig().market] } } : undefined,
       });
     }
-    case 'poukazy':
-      return clean({ ...base, price: priceNumber(f.price) || undefined, priceCurrency: priceNumber(f.price) ? priceCurrency(f.price) : undefined });
-    case 'pronajem':
+    case 'gift-cards':
+    case 'catering':
+      return clean({ ...base, '@type': 'Offer', category: section.path === 'catering' ? 'Catering' : 'Gift card', price: priceNumber(f.price) || undefined, priceCurrency: priceNumber(f.price) ? priceCurrency(f.price, siteConfig().currency) : undefined });
+    case 'private-events':
       return clean({ ...base, maximumAttendeeCapacity: Math.max(+f.capacity_seated || 0, +f.capacity_standing || 0) || undefined });
     default:
       return clean(base);

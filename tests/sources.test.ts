@@ -22,7 +22,7 @@ describe('WordPressSource', () => {
       '/rest-site/v1/requests': { status: 422, body: { ok: false, errors: { name: 'name_required' } } },
     });
     const src = new WordPressSource({ baseUrl: 'https://cms.test', fetch: fn });
-    const [space] = await src.list(section('pronajem'));
+    const [space] = await src.list(section('private-events'));
     expect(space).toMatchObject({ id: '5', fields: { capacity_seated: '120', venue: '3' } });
     expect(src.requestRef(space)).toBe('5');
     const res = await src.submit({ type: 'table', name: '' } as never);
@@ -55,16 +55,16 @@ describe('DrupalSource', () => {
 describe('DemoSource', () => {
   it('has a full group and validates requests', async () => {
     const src = new DemoSource(new Date('2027-01-15T10:00:00Z'));
-    const venues = await src.list(section('podniky'));
+    const venues = await src.list(section('locations'));
     expect(venues).toHaveLength(3);
-    const spaces = await src.list(section('pronajem'));
-    expect(forVenue(spaces, venues[0]).map((s) => s.title)).toEqual(['Velký sál']);
+    const spaces = await src.list(section('private-events'));
+    expect(forVenue(spaces, venues[0]).map((s) => s.title)).toEqual(['The Loft']);
     expect((await src.submit({ type: 'voucher', name: 'A', email: 'a@b.cz', consent: '1' } as never)).ok).toBe(true);
     expect((await src.submit({ type: 'table', name: '', email: '', consent: '' } as never)).ok).toBe(false);
   });
   it('lists only current menus', async () => {
     const menus = await currentMenus();
-    expect(menus.some((m) => m.title === 'Letní menu')).toBe(false);
+    expect(menus.some((m) => m.title === 'Summer menu')).toBe(false);
     expect(menus.some((m) => m.fields.kind === 'daily')).toBe(true);
   });
 });

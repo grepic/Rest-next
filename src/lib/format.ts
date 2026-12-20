@@ -1,7 +1,7 @@
-/** "2027-01-20" -> "20. 1. 2027" */
-export function czDate(value?: string): string {
+/** "2027-01-20" -> "Jan 20, 2027" (en-US), "20. 1. 2027" (cs-CZ). */
+export function dayDate(value: string | undefined, locale = 'en-US'): string {
   const m = value?.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${+m[3]}. ${+m[2]}. ${m[1]}` : value ?? '';
+  return m ? new Intl.DateTimeFormat(locale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]))) : value ?? '';
 }
 
 export function lines(text?: string): string[] {

@@ -28,7 +28,7 @@ export class DrupalSource implements Source {
     this.base = options.baseUrl.replace(/\/+$/, '');
     this.fetchFn = options.fetch ?? fetch;
     this.revalidate = options.revalidate ?? 300;
-    this.defaultLang = options.defaultLang ?? 'cs';
+    this.defaultLang = options.defaultLang ?? 'en';
   }
 
   normalize(res: JsonApiResource, section: Section, includedList: JsonApiResource[] = []): Item {

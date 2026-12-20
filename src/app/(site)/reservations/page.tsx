@@ -10,10 +10,10 @@ import type { Item, RequestType } from '@/lib/types';
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await currentLang();
-  return pageMeta('/rezervace', t(lang, 'requestsTitle'), t(lang, 'requestsLead'));
+  return pageMeta('/reservations', t(lang, 'requestsTitle'), t(lang, 'requestsLead'));
 }
 
-const ITEM_SECTIONS: Record<string, string> = { voucher: 'poukazy', rental: 'pronajem', apartment: 'apartmany' };
+const ITEM_SECTIONS: Record<string, string> = { voucher: 'gift-cards', rental: 'private-events', catering: 'catering', apartment: 'stay' };
 
 export default async function ReservationPage({ searchParams }: { searchParams: Promise<{ type?: string; item?: string }> }) {
   const q = await searchParams;

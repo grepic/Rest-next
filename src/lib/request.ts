@@ -1,21 +1,21 @@
 import type { RequestInput, RequestType } from './types';
 
 /** Same rules as Request::validate() in rest-wordpress and rest-drupal. */
-export const TYPES: RequestType[] = ['table', 'voucher', 'rental', 'apartment', 'other'];
+export const TYPES: RequestType[] = ['table', 'voucher', 'rental', 'catering', 'apartment', 'other'];
 export const TYPE_LABELS: Record<RequestType, string> = {
-  table: 'Rezervace stolu', voucher: 'Dárkový poukaz', rental: 'Pronájem prostor', apartment: 'Ubytování', other: 'Jiný dotaz',
+  table: 'Table reservation', voucher: 'Gift card', rental: 'Private event', catering: 'Catering', apartment: 'Accommodation', other: 'Other question',
 };
 export const ERROR_TEXT: Record<string, string> = {
-  name_required: 'Vyplňte jméno.',
-  email_invalid: 'Zadejte e-mail ve tvaru jmeno@example.cz.',
-  phone_invalid: 'Zadejte telefon jen číslicemi, např. +420 777 123 456.',
-  date_invalid: 'Vyberte datum.',
-  date_past: 'Vyberte dnešek nebo pozdější datum.',
-  time_invalid: 'Vyberte čas.',
-  people_invalid: 'Zadejte počet osob.',
-  consent_required: 'Potvrďte prosím souhlas, abychom vám mohli odpovědět.',
-  too_many: 'Odeslali jste příliš mnoho žádostí. Zkuste to prosím za hodinu nebo zavolejte.',
-  failed: 'Žádost se nepodařilo odeslat. Zkuste to znovu nebo nám zavolejte.',
+  name_required: 'Please enter your name.',
+  email_invalid: 'Please enter an email like name@example.com.',
+  phone_invalid: 'Please enter the phone in digits, e.g. (555) 123-4567.',
+  date_invalid: 'Please choose a date.',
+  date_past: 'Please choose today or a later date.',
+  time_invalid: 'Please choose a time.',
+  people_invalid: 'Please enter the party size.',
+  consent_required: 'Please tick the consent so we can reply.',
+  too_many: 'Too many requests. Please try again in an hour or call us.',
+  failed: 'The request could not be sent. Please try again or call us.',
 };
 export const MIN_SECONDS = 3;
 
@@ -37,7 +37,7 @@ export function validate(input: RequestInput, nowSeconds: number, today: string)
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(input.email, 190))) errors.email = 'email_invalid';
   const phone = clean(input.phone, 40);
   if (phone && !/^\+?[\d\s().\/-]{6,}$/.test(phone)) errors.phone = 'phone_invalid';
-  if (['table', 'rental', 'apartment'].includes(input.type)) {
+  if (['table', 'rental', 'catering', 'apartment'].includes(input.type)) {
     const d = clean(input.date, 10);
     const m = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
     const real = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toISOString().slice(0, 10) === d;

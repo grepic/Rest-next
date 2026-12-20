@@ -34,7 +34,7 @@ export interface Item {
   fields: Record<string, string>;
 }
 
-export type RequestType = 'table' | 'voucher' | 'rental' | 'apartment' | 'other';
+export type RequestType = 'table' | 'voucher' | 'rental' | 'catering' | 'apartment' | 'other';
 
 export interface RequestInput {
   type: RequestType;
