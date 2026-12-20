@@ -139,3 +139,27 @@ body { margin: 0; }
 .notice { border-left: 4px solid var(--accent); padding: 1rem; background: var(--surface-alt); }
 .hp { position: absolute; left: -9999px; }
 .footer-grid > div p { margin: .15rem 0; }
+
+/* Holiday banner, language switch, dishes, delivery, newsletter. */
+.site-banner { background: var(--accent); color: var(--accent-fg); font-weight: 700; padding: .6rem 0; }
+.site-banner p { margin: 0; }
+.lang-switch ul { display: flex; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.lang-switch a, .lang-switch span { display: inline-block; min-width: 44px; min-height: 44px; line-height: 44px; text-align: center; font-weight: 700; }
+.lang-switch span { text-decoration: underline; text-underline-offset: .25em; }
+.dish-group h2 { margin-top: 2rem; border-bottom: 1px solid var(--border); padding-bottom: .4rem; }
+.dish-list { list-style: none; margin: 0; padding: 0; }
+.dish-list > li { padding: .75rem 0; border-bottom: 1px dotted var(--border); }
+.dish-list p { margin: .25rem 0 0; }
+.dish-head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; font-weight: 700; }
+.dish-price { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.allergens { text-decoration: none; cursor: help; }
+.allergen-legend { margin: 2rem 0; padding: 1rem; background: var(--surface-alt); border-radius: var(--radius); }
+.allergen-legend summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.allergen-legend ol { columns: 2 14rem; margin: .5rem 0 0; }
+.special-hours { list-style: none; padding: 0; margin: 0; }
+.special-hours li { padding: .4rem 0; }
+.actions-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.newsletter label { display: block; font-weight: 600; margin-top: .5rem; }
+.inline-form { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
+.inline-form input { flex: 1 1 12rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--border-strong); border-radius: var(--radius); font: inherit; }
+.site-footer .newsletter .meta { color: inherit; opacity: .85; }

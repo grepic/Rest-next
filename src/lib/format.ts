@@ -16,3 +16,12 @@ export function isSafeUrl(value?: string): value is string {
 export function plural(n: number, one: string, few: string, many: string): string {
   return `${n} ${n === 1 ? one : n >= 2 && n <= 4 ? few : many}`;
 }
+
+/** A date or date and time for people, in a language and time zone. */
+export function humanDate(value: string | undefined, locale: string, timeZone: string, ms: number): string {
+  if (!value || Number.isNaN(ms)) return value ?? '';
+  const withTime = /T\d{2}:\d{2}/.test(value);
+  return new Intl.DateTimeFormat(locale, {
+    timeZone, weekday: 'short', day: 'numeric', month: 'numeric', ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  }).format(new Date(ms));
+}

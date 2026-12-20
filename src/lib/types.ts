@@ -17,6 +17,8 @@ export interface Section {
   intro: string;
   schema: string;
   fields: Record<string, FieldDef>;
+  /** False for content shown only inside other pages (dishes, notices): no list page, no detail page, no sitemap entry. */
+  listed?: boolean;
 }
 
 export interface Item {
@@ -57,10 +59,13 @@ export interface SubmitResult {
 
 export interface Source {
   name: string;
-  list(section: Section): Promise<Item[]>;
-  get(section: Section, slug: string): Promise<Item | null>;
+  /** Items in a language; without one, in the CMS's default language. */
+  list(section: Section, lang?: string): Promise<Item[]>;
+  get(section: Section, slug: string, lang?: string): Promise<Item | null>;
   /** The id the CMS's request endpoint expects for a venue or item. */
   requestRef(item: Item): string;
   /** Sends a reservation or inquiry to the CMS, which validates it again. */
   submit(input: RequestInput): Promise<SubmitResult>;
+  /** Starts a newsletter sign-up the visitor agreed to; the CMS sends the confirmation email. */
+  subscribe(email: string, lists: string[]): Promise<SubmitResult>;
 }

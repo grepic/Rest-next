@@ -1,23 +1,32 @@
 import Link from 'next/link';
+import { siteConfig } from '@/lib/config';
 import { venues } from '@/lib/content';
 import { lines } from '@/lib/format';
+import { t } from '@/lib/i18n';
+import { i18n } from '@/lib/lang';
+import { Newsletter } from './Newsletter';
 
 export async function SiteFooter({ name }: { name: string }) {
-  const list = await venues();
+  const { lang, lp } = await i18n();
+  const list = await venues(lang);
+  const c = siteConfig();
+  const jobs = c.sections.some((s) => s.path === 'prace');
   return (
     <footer className="site-footer">
       <div className="wrap footer-grid">
         {list.map((v) => (
           <div key={v.id}>
-            <strong><Link href={`/podniky/${v.slug}`}>{v.title}</Link></strong>
+            <strong><Link href={lp(`/podniky/${v.slug}`)}>{v.title}</Link></strong>
             {lines(v.fields.address).map((l) => <p key={l}>{l}</p>)}
             {v.fields.phone && <p><a href={`tel:${v.fields.phone.replace(/[^\d+]/g, '')}`}>{v.fields.phone}</a></p>}
           </div>
         ))}
         <div>
           <strong>{name}</strong>
-          <p><Link href="/designy">Designy</Link></p>
+          {jobs && <p><Link href={lp('/prace')}>{t(lang, 'jobs')}</Link></p>}
+          <p><Link href="/designy">{t(lang, 'designs')}</Link></p>
         </div>
+        {c.newsletter && <Newsletter lang={lang} />}
       </div>
     </footer>
   );

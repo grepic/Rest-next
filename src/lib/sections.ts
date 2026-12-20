@@ -16,6 +16,13 @@ export const SECTIONS: Section[] = [
       video_url: { label: 'Video', type: 'url' },
       instagram: { label: 'Instagram', type: 'url' },
       facebook: { label: 'Facebook', type: 'url' },
+      // rest_ordering
+      order_wolt: { label: 'Wolt', type: 'url' },
+      order_foodora: { label: 'Foodora', type: 'url' },
+      order_bolt_food: { label: 'Bolt Food', type: 'url' },
+      order_eshop: { label: 'Objednávka online', type: 'url' },
+      pickup_hours: { label: 'Výdej s sebou', type: 'textarea' },
+      booking_url: { label: 'Rezervační systém', type: 'url' },
     },
   },
   {
@@ -63,6 +70,54 @@ export const SECTIONS: Section[] = [
       amenities: { label: 'Vybavení', type: 'textarea' },
       price: { label: 'Cena za noc', type: 'text' },
       booking_url: { label: 'Rezervovat', type: 'url' },
+    },
+  },
+  {
+    path: 'jidla', type: 'rest_dish', label: 'Jídla', singular: 'Jídlo', schema: 'MenuItem', listed: false,
+    intro: '',
+    fields: {
+      menu: { label: 'Menu', type: 'post' },
+      section: { label: 'Oddíl', type: 'text' },
+      price: { label: 'Cena', type: 'text' },
+      portion: { label: 'Porce', type: 'text' },
+      allergens: { label: 'Alergeny', type: 'text' },
+      diet: { label: 'Dieta', type: 'text' },
+      weight: { label: 'Pořadí', type: 'number' },
+    },
+  },
+  {
+    path: 'akce', type: 'rest_event', label: 'Akce', singular: 'Akce', schema: 'Event',
+    intro: 'Degustace, živá hudba a speciální večeře.',
+    fields: {
+      venue: { label: 'Podnik', type: 'post' },
+      start: { label: 'Začátek', type: 'datetime' },
+      end: { label: 'Konec', type: 'datetime' },
+      price: { label: 'Cena', type: 'text' },
+      booking_url: { label: 'Vstupenky', type: 'url' },
+    },
+  },
+  {
+    path: 'oznameni', type: 'rest_notice', label: 'Oznámení', singular: 'Oznámení', schema: 'OpeningHoursSpecification', listed: false,
+    intro: '',
+    fields: {
+      venue: { label: 'Podnik', type: 'post' },
+      from: { label: 'Od', type: 'date' },
+      to: { label: 'Do', type: 'date' },
+      closed: { label: 'Zavřeno', type: 'checkbox' },
+      opens: { label: 'Otevírá', type: 'text' },
+      closes: { label: 'Zavírá', type: 'text' },
+      banner: { label: 'Pruh nahoře', type: 'checkbox' },
+    },
+  },
+  {
+    path: 'prace', type: 'rest_job', label: 'Práce u nás', singular: 'Pozice', schema: 'JobPosting',
+    intro: 'Hledáme kuchaře, číšníky a další kolegy.',
+    fields: {
+      venue: { label: 'Podnik', type: 'post' },
+      employment: { label: 'Úvazek', type: 'select', options: { FULL_TIME: 'Plný úvazek', PART_TIME: 'Částečný úvazek', TEMPORARY: 'Sezónní nebo brigáda' } },
+      pay: { label: 'Mzda', type: 'text' },
+      apply_email: { label: 'Životopis na', type: 'email' },
+      valid_through: { label: 'Do', type: 'date' },
     },
   },
 ];

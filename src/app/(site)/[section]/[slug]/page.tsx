@@ -1,10 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { meta } from '@/components/Cards';
+import { action, meta } from '@/components/Cards';
+import { Dishes } from '@/components/Dishes';
 import { JsonLd, jsonLd } from '@/components/JsonLd';
 import { siteConfig } from '@/lib/config';
+import { listOf, venues } from '@/lib/content';
 import { czDate, isSafeUrl, lines } from '@/lib/format';
+import { t } from '@/lib/i18n';
+import { currentLang, i18n } from '@/lib/lang';
+import { absUrl, pageMeta } from '@/lib/seo';
 import { createSource } from '@/lib/source';
 
 export const revalidate = 300;
@@ -13,44 +18,45 @@ type Props = { params: Promise<{ section: string; slug: string }> };
 
 async function load(params: Props['params']) {
   const { section: path, slug } = await params;
-  const s = siteConfig().sections.find((x) => x.path === path);
+  const s = siteConfig().sections.find((x) => x.path === path && x.listed !== false);
   if (!s) return null;
-  const item = await createSource().get(s, decodeURIComponent(slug));
+  const item = await createSource().get(s, decodeURIComponent(slug), await currentLang());
   return item ? { s, item } : null;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const f = await load(params);
-  return f ? { title: f.item.title, description: f.item.summary } : {};
+  return f ? pageMeta(`/${f.s.path}/${f.item.slug}`, f.item.title, f.item.summary, f.item.image) : {};
 }
 
 export default async function DetailPage({ params }: Props) {
   const found = await load(params);
   if (!found) notFound();
+  const { lang, lp } = await i18n();
   const { s, item } = found;
   const f = item.fields;
-  const cta =
-    s.path === 'poukazy' ? (isSafeUrl(f.buy_url) ? [f.buy_url, 'Koupit poukaz'] : [`/rezervace?type=voucher&item=${encodeURIComponent(item.id)}`, 'Objednat poukaz'])
-    : s.path === 'pronajem' ? [`/rezervace?type=rental&item=${encodeURIComponent(item.id)}`, 'Zeptat se na termín']
-    : s.path === 'apartmany' ? (isSafeUrl(f.booking_url) ? [f.booking_url, 'Rezervovat'] : [`/rezervace?type=apartment&item=${encodeURIComponent(item.id)}`, 'Ověřit volný termín'])
-    : null;
+  const [dishes, venueList] = await Promise.all([s.path === 'menu' ? listOf('jidla', lang) : [], ['akce', 'prace'].includes(s.path) ? venues(lang) : []]);
+  const cta = action(item, lang, lp);
   const amenities = lines(f.amenities);
+  const m = meta(item, lang);
+  const ld = jsonLd(item, s, { url: (p) => absUrl(lang, p), siteName: siteConfig().name, lang, dishes, venues: venueList });
   return (
     <div className="wrap">
-      <JsonLd data={jsonLd(item, s, `${process.env.REST_SITE_URL ?? ''}/${s.path}/${item.slug}`)} />
+      <JsonLd data={ld} />
       <header className="page-head">
-        <nav className="breadcrumb" aria-label="Drobečková navigace"><Link href="/">Úvod</Link> / <Link href={`/${s.path}`}>{s.label}</Link></nav>
+        <nav className="breadcrumb" aria-label={t(lang, 'breadcrumb')}><Link href={lp('/')}>{t(lang, 'home')}</Link> / <Link href={lp(`/${s.path}`)}>{t(lang, `section.${s.path}`)}</Link></nav>
         <h1>{item.title}</h1>
-        {meta(item) && <p className="lead">{meta(item)}</p>}
-        {s.path === 'menu' && (f.valid_from || f.valid_to) && <p className="meta">Platí {f.valid_from && `od ${czDate(f.valid_from)}`} {f.valid_to && `do ${czDate(f.valid_to)}`}</p>}
+        {m && <p className="lead">{m}</p>}
+        {s.path === 'menu' && (f.valid_from || f.valid_to) && <p className="meta">{t(lang, 'valid')} {f.valid_from && `${t(lang, 'from')} ${czDate(f.valid_from)}`} {f.valid_to && `${t(lang, 'to')} ${czDate(f.valid_to)}`}</p>}
       </header>
       <div className="detail">
         <div>
-          <div className="body-html" dangerouslySetInnerHTML={{ __html: item.bodyHtml || `<p>${item.summary}</p>` }} />
-          {amenities.length > 0 && <><h2>Vybavení</h2><ul className="amenities">{amenities.map((a) => <li key={a}>{a}</li>)}</ul></>}
-          {isSafeUrl(f.file) && f.file !== '#' && <p><a className="pdf" href={f.file}>Stáhnout PDF</a></p>}
+          {s.path === 'menu' && <Dishes menu={item} dishes={dishes} />}
+          {(item.bodyHtml || item.summary) && <div className="body-html" dangerouslySetInnerHTML={{ __html: item.bodyHtml || `<p>${item.summary.replace(/</g, '&lt;')}</p>` }} />}
+          {amenities.length > 0 && <><h2>{t(lang, 'amenities')}</h2><ul className="amenities">{amenities.map((a) => <li key={a}>{a}</li>)}</ul></>}
+          {isSafeUrl(f.file) && f.file !== '#' && <p><a className="pdf" href={f.file}>{t(lang, 'pdf')}</a></p>}
         </div>
-        {cta && <aside><a className="button" href={cta[0]}>{cta[1]}</a></aside>}
+        {cta && <aside><a className="button" href={cta.href}>{cta.label}</a></aside>}
       </div>
     </div>
   );

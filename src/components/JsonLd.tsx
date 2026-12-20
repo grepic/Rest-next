@@ -1,21 +1,121 @@
+import { instant } from '@/lib/content';
+import { parseDiets, DIETS, priceCurrency, priceNumber } from '@/lib/food';
+import { hoursSchema } from '@/lib/hours';
 import { lines } from '@/lib/format';
 import type { Item, Section } from '@/lib/types';
+import { TIME_ZONE } from '@/lib/source';
 
-export function jsonLd(item: Item, section: Section, url: string): Record<string, unknown> {
+export interface LdContext {
+  /** Absolute URL of a site path in the page's language. */
+  url: (path: string) => string;
+  siteName: string;
+  lang: string;
+  dishes?: Item[];
+  notices?: Item[];
+  venues?: Item[];
+}
+
+function iso(value: string | undefined): string | undefined {
+  const ms = instant(value, TIME_ZONE);
+  return Number.isNaN(ms) ? undefined : new Date(ms).toISOString();
+}
+
+function clean<T extends Record<string, unknown>>(o: T): T {
+  return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0))) as T;
+}
+
+export function organization(ctx: LdContext): Record<string, unknown> {
+  return clean({
+    '@type': 'Organization',
+    name: ctx.siteName,
+    url: ctx.url('/'),
+    subOrganization: (ctx.venues ?? []).map((v) => ({ '@type': v.fields.kind || 'Restaurant', name: v.title, url: ctx.url(`/podniky/${v.slug}`) })),
+  });
+}
+
+export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<string, unknown> {
   const f = item.fields;
-  const data: Record<string, unknown> = { '@context': 'https://schema.org', '@type': section.schema, name: item.title, url };
-  if (item.summary) data.description = item.summary;
-  if (section.path === 'podniky') {
-    data['@type'] = f.kind || 'Restaurant';
-    Object.assign(data, {
-      address: f.address, telephone: f.phone, email: f.email,
-      openingHours: lines(f.hours), acceptsReservations: 'True',
-      sameAs: [f.instagram, f.facebook].filter(Boolean),
-    });
+  const url = ctx.url(`/${section.path}/${item.slug}`);
+  const base = { '@context': 'https://schema.org', '@type': section.schema, name: item.title, url, inLanguage: ctx.lang, description: item.summary || undefined };
+  const org = { '@type': 'Organization', name: ctx.siteName, url: ctx.url('/') };
+  switch (section.path) {
+    case 'podniky': {
+      const spec = hoursSchema(f.hours);
+      return clean({
+        ...base,
+        '@type': f.kind || 'Restaurant',
+        description: f.tagline || item.summary || undefined,
+        image: item.image,
+        address: f.address ? { '@type': 'PostalAddress', streetAddress: lines(f.address).join(', ') } : undefined,
+        telephone: f.phone, email: f.email, hasMap: f.map_url,
+        openingHoursSpecification: spec,
+        openingHours: spec.length ? undefined : lines(f.hours),
+        specialOpeningHoursSpecification: (ctx.notices ?? []).map((n) => ({
+          '@type': 'OpeningHoursSpecification',
+          validFrom: n.fields.from,
+          validThrough: n.fields.to || n.fields.from,
+          opens: n.fields.closed ? '00:00' : n.fields.opens,
+          closes: n.fields.closed ? '00:00' : n.fields.closes,
+        })),
+        acceptsReservations: f.booking_url || 'True',
+        hasMenu: ctx.url('/menu'),
+        sameAs: [f.instagram, f.facebook].filter(Boolean),
+        parentOrganization: org,
+      });
+    }
+    case 'menu': {
+      const sections = new Map<string, Item[]>();
+      for (const d of (ctx.dishes ?? []).filter((d) => d.fields.menu === item.id)) {
+        sections.set(d.fields.section ?? '', [...(sections.get(d.fields.section ?? '') ?? []), d]);
+      }
+      return clean({
+        ...base,
+        hasMenuSection: [...sections.entries()].map(([name, list]) => ({
+          '@type': 'MenuSection',
+          name: name || item.title,
+          hasMenuItem: list.map((d) => clean({
+            '@type': 'MenuItem',
+            name: d.title,
+            description: d.summary || undefined,
+            suitableForDiet: parseDiets(d.fields.diet).map((k) => DIETS[k].schema).filter(Boolean),
+            offers: priceNumber(d.fields.price) ? { '@type': 'Offer', price: priceNumber(d.fields.price), priceCurrency: priceCurrency(d.fields.price) } : undefined,
+          })),
+        })),
+      });
+    }
+    case 'akce': {
+      const venue = (ctx.venues ?? []).find((v) => v.id === f.venue);
+      return clean({
+        ...base,
+        startDate: iso(f.start),
+        endDate: iso(f.end),
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: venue ? clean({ '@type': 'Place', name: venue.title, address: lines(venue.fields.address).join(', ') || undefined }) : undefined,
+        offers: priceNumber(f.price) ? { '@type': 'Offer', price: priceNumber(f.price), priceCurrency: priceCurrency(f.price), url: f.booking_url || url } : undefined,
+        organizer: org,
+      });
+    }
+    case 'prace': {
+      const venue = (ctx.venues ?? []).find((v) => v.id === f.venue);
+      return clean({
+        '@context': 'https://schema.org', '@type': 'JobPosting',
+        title: item.title,
+        description: item.bodyHtml || item.summary,
+        datePosted: (item.published || new Date().toISOString()).slice(0, 10),
+        validThrough: f.valid_through,
+        employmentType: f.employment,
+        hiringOrganization: org,
+        jobLocation: venue ? { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: lines(venue.fields.address).join(', '), addressCountry: 'CZ' } } : undefined,
+      });
+    }
+    case 'poukazy':
+      return clean({ ...base, price: priceNumber(f.price) || undefined, priceCurrency: priceNumber(f.price) ? priceCurrency(f.price) : undefined });
+    case 'pronajem':
+      return clean({ ...base, maximumAttendeeCapacity: Math.max(+f.capacity_seated || 0, +f.capacity_standing || 0) || undefined });
+    default:
+      return clean(base);
   }
-  if (section.path === 'poukazy') data.price = f.price;
-  if (section.path === 'pronajem') data.maximumAttendeeCapacity = Math.max(+f.capacity_seated || 0, +f.capacity_standing || 0) || undefined;
-  return data;
 }
 
 export function JsonLd({ data }: { data: Record<string, unknown> }) {

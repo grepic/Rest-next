@@ -4,6 +4,13 @@ export interface SourceOptions {
   baseUrl: string;
   fetch?: FetchFn;
   revalidate?: number;
+  /** The CMS's default language: content in it has no language prefix or parameter. */
+  defaultLang?: string;
+}
+
+/** Checkbox values: WordPress stores "1", Drupal sends true. */
+export function flagValue(v: unknown): string {
+  return v === true || v === 1 || v === '1' || v === 'true' ? '1' : '';
 }
 
 export async function getJson<T>(fetchFn: FetchFn, url: string, revalidate: number): Promise<T | null> {

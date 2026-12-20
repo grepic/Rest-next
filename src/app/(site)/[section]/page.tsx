@@ -3,32 +3,39 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Cards, MenuList } from '@/components/Cards';
 import { siteConfig } from '@/lib/config';
-import { currentMenus } from '@/lib/content';
-import { createSource } from '@/lib/source';
+import { currentMenus, openJobs, upcoming } from '@/lib/content';
+import { t } from '@/lib/i18n';
+import { currentLang, i18n } from '@/lib/lang';
+import { todayIn } from '@/lib/request';
+import { pageMeta } from '@/lib/seo';
+import { createSource, TIME_ZONE } from '@/lib/source';
 
 export const revalidate = 300;
 
 type Props = { params: Promise<{ section: string }> };
 
-const find = (p: string) => siteConfig().sections.find((s) => s.path === p);
+const find = (p: string) => siteConfig().sections.find((s) => s.path === p && s.listed !== false);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const s = find((await params).section);
-  return s ? { title: s.label, description: s.intro } : {};
+  const lang = await currentLang();
+  return s ? pageMeta(`/${s.path}`, t(lang, `section.${s.path}`), t(lang, `intro.${s.path}`)) : {};
 }
 
 export default async function SectionPage({ params }: Props) {
   const s = find((await params).section);
   if (!s) notFound();
-  const items = s.path === 'menu' ? await currentMenus() : await createSource().list(s);
+  const { lang, lp } = await i18n();
+  const raw = s.path === 'menu' ? await currentMenus(undefined, new Date(), lang) : await createSource().list(s, lang);
+  const items = s.path === 'akce' ? upcoming(raw) : s.path === 'prace' ? openJobs(raw, todayIn(TIME_ZONE)) : raw;
   return (
     <div className="wrap">
       <header className="page-head">
-        <nav className="breadcrumb" aria-label="Drobečková navigace"><Link href="/">Úvod</Link></nav>
-        <h1>{s.label}</h1>
-        <p className="lead">{s.intro}</p>
+        <nav className="breadcrumb" aria-label={t(lang, 'breadcrumb')}><Link href={lp('/')}>{t(lang, 'home')}</Link></nav>
+        <h1>{t(lang, `section.${s.path}`)}</h1>
+        <p className="lead">{t(lang, `intro.${s.path}`)}</p>
       </header>
-      <div className="block-tight">{items.length ? (s.path === 'menu' ? <MenuList menus={items} /> : <Cards items={items} />) : <p>Zatím tu nic není.</p>}</div>
+      <div className="block-tight">{items.length ? (s.path === 'menu' ? <MenuList menus={items} /> : <Cards items={items} />) : <p>{t(lang, 'nothingYet')}</p>}</div>
     </div>
   );
 }

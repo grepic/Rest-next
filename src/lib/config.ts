@@ -23,6 +23,8 @@ export interface SiteConfig {
   tagline: string;
   revalidate: number;
   sections: Section[];
+  /** Newsletter sign-up in the footer (rest_newsletter / rest-newsletter in the CMS). */
+  newsletter: boolean;
 }
 
 export function siteConfig(env: Record<string, string | undefined> = process.env): SiteConfig {
@@ -36,5 +38,6 @@ export function siteConfig(env: Record<string, string | undefined> = process.env
     tagline: env.REST_SITE_TAGLINE || 'Tři podniky, jedna kuchyně: přijďte na oběd, večeři nebo sklenku vína.',
     revalidate: Number(env.REST_REVALIDATE) > 0 ? Number(env.REST_REVALIDATE) : 300,
     sections: wanted.length ? SECTIONS.filter((s) => s.path === 'podniky' || wanted.includes(s.path)) : SECTIONS,
+    newsletter: env.REST_NEWSLETTER ? env.REST_NEWSLETTER === '1' : source === 'demo',
   };
 }

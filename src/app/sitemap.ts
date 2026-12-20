@@ -1,17 +1,23 @@
 import type { MetadataRoute } from 'next';
 import { siteConfig } from '@/lib/config';
+import { languages } from '@/lib/i18n';
+import { absUrl } from '@/lib/seo';
 import { createSource } from '@/lib/source';
 
 export const revalidate = 3600;
 
+/** Every public page in every language, each with its hreflang alternates. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const c = siteConfig();
-  const base = process.env.REST_SITE_URL ?? '';
+  const langs = languages();
   const source = createSource(c);
-  const out: MetadataRoute.Sitemap = [{ url: `${base}/` }, { url: `${base}/rezervace` }];
-  for (const s of c.sections) {
-    out.push({ url: `${base}/${s.path}` });
-    for (const i of await source.list(s)) out.push({ url: `${base}/${s.path}/${i.slug}` });
+  const paths = ['/', '/rezervace'];
+  for (const s of c.sections.filter((x) => x.listed !== false)) {
+    paths.push(`/${s.path}`);
+    for (const i of await source.list(s)) paths.push(`/${s.path}/${i.slug}`);
   }
-  return out;
+  return paths.flatMap((p) => langs.map((l) => ({
+    url: absUrl(l, p),
+    ...(langs.length > 1 ? { alternates: { languages: Object.fromEntries(langs.map((x) => [x, absUrl(x, p)])) } } : {}),
+  })));
 }

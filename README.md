@@ -28,15 +28,35 @@ checks every text colour against its background for WCAG AA contrast.
   apartments. It is checked on the server, then sent to the CMS, which
   validates it again, stores it and emails the venue and the guest. Works
   without JavaScript; honeypot and timing instead of a CAPTCHA.
-- Restaurant, Menu, Offer, EventVenue and Apartment structured data, sitemap.
+- Menu pages list dishes by section with price, portion, diet labels and the
+  14 EU allergens, with a legend.
+- Events (`/akce`, upcoming only), job offers (`/prace`), holiday hours on the
+  venue page and as a banner on every page.
+- Delivery buttons (Wolt, Foodora, Bolt Food, own e-shop) and takeaway hours;
+  an outside booking system (Restu, Reservio, TheFork) replaces the form when
+  the venue has its link.
+- Newsletter sign-up in the footer with consent; the CMS sends the
+  confirmation email.
+- Several languages: `REST_LANGUAGES=cs,en,de` serves `/`, `/en/…` and
+  `/de/…`, with a language switch, `<html lang>`, hreflang links in pages and
+  in the sitemap. Content comes translated from the CMS (Drupal content
+  translation, Polylang or WPML); the built-in demo content is Czech only.
+- Structured data: Restaurant with opening hours read from plain text
+  ("Po–Pá 11:00–23:00") and holiday hours, Menu with sections, items, prices
+  and diets, Event, JobPosting, Offer, EventVenue, Organization with its
+  venues. Canonical links and Open Graph on every page.
+
+Each feature shows only when its section is on (`REST_SECTIONS`) and the CMS
+has content for it, so switching a plugin or module off in the CMS hides it
+here too.
 
 ## Content sources
 
 | `REST_SOURCE` | Reads | Sends requests to |
 |---|---|---|
 | `demo` (default) | Built-in sample group | Validates only |
-| `wordpress` | `wp-json/wp/v2/<type>` (meta `rest_<key>`) | `wp-json/rest-site/v1/requests` |
-| `drupal` | JSON:API `jsonapi/node/<type>` (fields `field_<type>_<key>`) | `api/rest/requests?_format=json` |
+| `wordpress` | `wp-json/wp/v2/<type>` (meta `rest_<key>`), `?lang=` for other languages | `wp-json/rest-site/v1/requests`, `…/subscribe` |
+| `drupal` | JSON:API `jsonapi/node/<type>` (fields `field_<type>_<key>`), `/<lang>/jsonapi/…` for other languages | `api/rest/requests?_format=json`, `api/rest/subscribe?_format=json` |
 
 On Drupal, switch on core JSON:API; venue and detail pages use the node id.
 
@@ -59,4 +79,7 @@ Next.js frontend pro restaurace a skupiny podniků, napojitelný na WordPress
 i Drupal. Tři designy (`klid`, `bistro`, `noc`), stránky podniků se stejnými
 sekcemi, aktuální menu, dárkové poukazy hned vedle rezervací, pronájem prostor,
 ubytování a jeden formulář pro rezervace a poptávky, který funguje i bez
-JavaScriptu.
+JavaScriptu. Dále jídla s cenami a alergeny, akce, nabídky práce, mimořádná
+otevírací doba, tlačítka rozvozu (Wolt, Foodora, Bolt Food), newsletter,
+čeština, angličtina a němčina (`REST_LANGUAGES=cs,en,de`) a strukturovaná data
+pro vyhledávače (otevírací doba, menu s cenami, akce, pracovní nabídky).
