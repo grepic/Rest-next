@@ -1,5 +1,5 @@
 /*
- * Three designs, switched with REST_THEME or previewed at /designs.
+ * Four designs, switched with REST_THEME or previewed at /designs.
  * tests/themes.test.ts checks every text/background pair for WCAG AA.
  */
 
@@ -47,3 +47,18 @@
   --radius: 2px; --shadow: none;
 }
 [data-theme="night"] h1, [data-theme="night"] h2 { letter-spacing: .01em; font-weight: 400; }
+
+[data-theme="fresh"] {
+  --font-body: Inter, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-heading: "Arial Rounded MT Bold", "Nunito", "Segoe UI", system-ui, sans-serif;
+  --bg: #ffffff; --fg: #1c1c1c; --heading: #0f3d2e; --muted: #535b56;
+  --surface: #ffffff; --surface-alt: #f0f7f2; --border: #d9e6dd; --border-strong: #5f6f65;
+  --link: #0f6b45; --link-hover: #0b4f33; --focus: #ff6b2c; --error: #b3261e;
+  --accent: #0f6b45; --accent-hover: #0b4f33; --accent-fg: #ffffff;
+  --accent-2: #ff6b2c; --accent-2-fg: #1c1c1c;
+  --header-bg: #0f3d2e; --header-fg: #ffffff; --header-border: 0;
+  --hero-bg: #f0f7f2; --hero-fg: #0f3d2e;
+  --footer-bg: #0f3d2e; --footer-fg: #f0f7f2;
+  --radius: 12px; --shadow: 0 2px 8px rgba(15, 61, 46, .08);
+}
+[data-theme="fresh"] h1, [data-theme="fresh"] h2 { letter-spacing: -.01em; }

@@ -1,14 +1,15 @@
 import { SECTIONS } from './sections';
 import type { Section } from './types';
 
-export const THEMES = ['calm', 'bistro', 'night'] as const;
+export const THEMES = ['calm', 'bistro', 'night', 'fresh'] as const;
 export type Theme = (typeof THEMES)[number];
 
-export const THEME_LABELS: Record<Theme, string> = { calm: 'Calm', bistro: 'Bistro', night: 'Night' };
+export const THEME_LABELS: Record<Theme, string> = { calm: 'Calm', bistro: 'Bistro', night: 'Night', fresh: 'Fresh' };
 export const THEME_NOTES: Record<Theme, string> = {
   calm: 'Plenty of white space, serif headings, short texts. For a restaurant or a group of restaurants.',
   bistro: 'Warm colors, rounded cards and photos up front. For a bistro, café or fast casual spot.',
   night: 'Dark look with a gold accent. For a bar, wine bar or late-night spot.',
+  fresh: 'Bright and quick: order and menu up front, big buttons. For fast casual, takeout and a food truck.',
 };
 
 export function isTheme(v: string | undefined): v is Theme {

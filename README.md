@@ -15,8 +15,9 @@ that sends to either CMS.
 | `calm` | Lots of white space, serif headings, short texts |
 | `bistro` | Warm colors, rounded cards, photos first |
 | `night` | Dark with a gold accent, for bars and wine bars |
+| `fresh` | Bright and quick: order and menu up front, big buttons (fast casual, takeout) |
 
-`/designs` shows all three with the same content. `tests/themes.test.ts`
+`/designs` shows all four with the same content. `tests/themes.test.ts`
 checks every text color against its background for WCAG AA contrast.
 
 ## What a site gets
@@ -103,7 +104,7 @@ checks that every page answers.
 
 Next.js frontend pro restaurace a skupiny restaurací, napojitelný na WordPress
 i Drupal, výchozí nastavení pro USA: angličtina a španělština, USD, 9 hlavních
-US alergenů, 12hodinový čas. Tři designy (`calm`, `bistro`, `night`), stránky
+US alergenů, 12hodinový čas. Čtyři designy (`calm`, `bistro`, `night`, `fresh`), stránky
 podniků se stejnými sekcemi, vlastní objednávky a rozvoz (DoorDash, Uber Eats,
 Grubhub, ezCater), rezervace přes formulář nebo OpenTable/Resy/Tock, dárkové
 karty, catering, soukromé akce, recenze, věrnostní program, kalorie a
