@@ -9,7 +9,7 @@ import { listOf, venues } from '@/lib/content';
 import { dayDate, isSafeUrl, lines } from '@/lib/format';
 import { LOCALES, t } from '@/lib/i18n';
 import { currentLang, i18n } from '@/lib/lang';
-import { absUrl, pageMeta } from '@/lib/seo';
+import { absUrl, breadcrumbLd, itemDescription, pageMeta } from '@/lib/seo';
 import { createSource } from '@/lib/source';
 
 export const revalidate = 300;
@@ -26,7 +26,11 @@ async function load(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const f = await load(params);
-  return f ? pageMeta(`/${f.s.path}/${f.item.slug}`, f.item.title, f.item.summary, f.item.image) : {};
+  if (!f) return {};
+  const lang = await currentLang();
+  return pageMeta(`/${f.s.path}/${f.item.slug}`, f.item.title, itemDescription(f.item.summary, f.item.bodyHtml), f.item.image, {
+    label: t(lang, `section.${f.s.path}`),
+  });
 }
 
 export default async function DetailPage({ params }: Props) {
@@ -43,6 +47,7 @@ export default async function DetailPage({ params }: Props) {
   return (
     <div className="wrap">
       <JsonLd data={ld} />
+      <JsonLd data={breadcrumbLd([[t(lang, 'home'), absUrl(lang, '/')], [t(lang, `section.${s.path}`), absUrl(lang, `/${s.path}`)], [item.title, absUrl(lang, `/${s.path}/${item.slug}`)]])} />
       <header className="page-head">
         <nav className="breadcrumb" aria-label={t(lang, 'breadcrumb')}><Link href={lp('/')}>{t(lang, 'home')}</Link> / <Link href={lp(`/${s.path}`)}>{t(lang, `section.${s.path}`)}</Link></nav>
         <h1>{item.title}</h1>
