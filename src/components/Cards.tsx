@@ -42,22 +42,39 @@ export function action(item: Item, lang: Lang, lp: (p: string) => string): { hre
   return null;
 }
 
+/** Month and day for the date stamp on event cards. */
+function stamp(raw: string | undefined, lang: Lang): { month: string; day: string } | null {
+  const ms = instant(raw);
+  if (!raw || !Number.isFinite(ms) || !ms) return null;
+  const d = new Date(ms);
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(LOCALES[lang], { timeZone: TIME_ZONE, ...o }).format(d);
+  return { month: f({ month: 'short' }).replace('.', ''), day: f({ day: 'numeric' }) };
+}
+
+/** Cards with a picture (the item's photo, or the design's artwork), a title and what guests need to know. */
 export async function Cards({ items }: { items: Item[] }) {
   const { lang, lp } = await i18n();
   return (
-    <ul className="cards">
+    <ul className="k-cards cards">
       {items.map((item) => {
         const m = meta(item, lang);
         const a = action(item, lang, lp);
         const amenities = lines(item.fields.amenities);
+        const st = item.section === 'events' ? stamp(item.fields.start, lang) : null;
         return (
-          <li key={item.id} className="card">
-            {item.image && <img src={item.image} alt="" loading="lazy" />}
-            <h3><Link href={lp(`/${item.section}/${item.slug}`)}>{item.title}</Link></h3>
-            {m && <p className="meta">{m}</p>}
-            {item.summary && <p>{item.summary}</p>}
-            {amenities.length > 0 && <ul className="amenities">{amenities.map((x) => <li key={x}>{x}</li>)}</ul>}
-            {a && <p><a className="button" href={a.href}>{a.label}</a></p>}
+          <li key={item.id} className="k-card card">
+            <div className="k-media">
+              {/* eslint-disable-next-line @next/next/no-img-element -- CMS images come from any host */}
+              {item.image && <img src={item.image} alt="" loading="lazy" />}
+              {st && <p className="k-date" aria-hidden="true"><span className="k-month">{st.month}</span><span className="k-day">{st.day}</span></p>}
+            </div>
+            <div className="k-card-body">
+              <h3><Link href={lp(`/${item.section}/${item.slug}`)}>{item.title}</Link></h3>
+              {m && <p className="k-meta meta">{m}</p>}
+              {item.summary && <p>{item.summary}</p>}
+              {amenities.length > 0 && <ul className="amenities">{amenities.map((x) => <li key={x}>{x}</li>)}</ul>}
+              {a && <p className="k-card-action"><a className="k-btn button" href={a.href}>{a.label}</a></p>}
+            </div>
           </li>
         );
       })}

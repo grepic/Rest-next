@@ -11,5 +11,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function HomePage() {
   const c = siteConfig();
-  return <Home name={c.name} tagline={c.tagline} />;
+  return <Home theme={c.theme} name={c.name} tagline={c.tagline} />;
 }

@@ -180,3 +180,24 @@ body { margin: 0; }
 .press-award strong::before { content: "★ "; }
 .embed iframe { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
+
+/* Inner pages with the modern skin */
+.k-root .page-head { padding: clamp(2.5rem, 6vw, 4rem) 0 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); }
+.k-root .page-head h1 { font-size: clamp(2rem, 4.5vw, 3.25rem); }
+.k-root .k-footer .newsletter label, .k-root .k-footer .newsletter p { color: var(--footer-fg); }
+.k-root .k-footer .inline-form input { background: transparent; color: var(--footer-fg); }
+.k-root .k-footer .button { background: var(--footer-fg); color: var(--footer-bg); }
+.k-root .tags a { color: inherit; text-decoration: none; }
+.k-root .tags a[aria-current] { font-weight: 800; text-decoration: underline; }
+.k-root .k-card { padding: 0; gap: 0; box-shadow: none; }
+.k-root .k-card.k-card-body, .k-root .k-card > .k-card-body:only-child { padding: 1.5rem; }
+.k-root .k-hero { padding: 0; }
+.k-root .k-hero p.k-lead { font-size: clamp(1.1rem, 1.6vw, 1.3rem); }
+.k-root .k-footer { padding-bottom: 0; margin-top: 0; }
+.k-root .k-stats ul { text-align: left; }
+.k-root .k-stats strong { color: var(--footer-fg); }
+.k-root .k-search { max-width: 36rem; }
+.k-root .k-card .amenities { padding-left: 1.1rem; margin: 0; color: var(--muted); }
+.k-root .k-card-action { margin-top: auto !important; padding-top: .5rem; }
+.k-root .k-card-action .k-btn { position: relative; z-index: 1; }
+.k-root .k-hero .k-btn-ghost { color: var(--hero-fg); }

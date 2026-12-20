@@ -203,6 +203,15 @@ const T = {
   accessibility: ['Accessibility', 'Accesibilidad', '', ''],
   cuisine: ['Cuisine', 'Cocina', '', ''],
   priceRange: ['Price range', 'Rango de precios', '', ''],
+  'k.signature': ['Signature dishes', 'Platos de la casa', 'Naše speciality', 'Unsere Spezialitäten'],
+  'k.signatureText': ['A few plates guests order again and again. The full menu changes with the season.', 'Algunos platos que nuestros clientes piden una y otra vez. La carta cambia con la temporada.', 'Pár jídel, která si hosté objednávají znovu a znovu. Celé menu se mění podle sezóny.', 'Ein paar Gerichte, die Gäste immer wieder bestellen. Die Karte wechselt mit der Saison.'],
+  'k.fullMenu': ['See the full menu', 'Ver la carta completa', 'Celé menu', 'Ganze Karte ansehen'],
+  'k.order': ['Order online', 'Pedir en línea', 'Objednat online', 'Online bestellen'],
+  'k.privateTitle': ['Celebrate with us', 'Celebre con nosotros', 'Oslavte to s námi', 'Feiern Sie bei uns'],
+  'k.privateText': ['Private dining, catering and full buyouts for birthdays, teams and weddings. Tell us the date and we will plan the rest.', 'Comedor privado, catering y eventos exclusivos para cumpleaños, equipos y bodas. Díganos la fecha y nosotros planeamos el resto.', 'Soukromé salonky, catering i celý podnik pro narozeniny, firmy a svatby. Řekněte nám datum, zbytek naplánujeme.', 'Private Räume, Catering und Exklusivbuchungen für Geburtstage, Teams und Hochzeiten. Nennen Sie uns das Datum, wir planen den Rest.'],
+  'k.plan': ['Plan an event', 'Planear un evento', 'Naplánovat akci', 'Event planen'],
+  'k.visit': ['Visit us', 'Visítenos', 'Navštivte nás', 'Besuchen Sie uns'],
+  'k.allEvents': ['All events', 'Todos los eventos', 'Všechny akce', 'Alle Events'],
 } satisfies Record<string, Entry>;
 
 export type TextKey = keyof typeof T;

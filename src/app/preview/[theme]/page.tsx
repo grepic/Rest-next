@@ -25,7 +25,7 @@ export default async function PreviewPage({ params }: Props) {
   const bar = <div className="preview-bar"><div className="wrap">Design preview: {THEME_LABELS[theme]} · <Link href="/designs" target="_top">All designs</Link></div></div>;
   return (
     <Frame theme={theme} name={c.name} sections={c.sections} before={bar}>
-      <Home name={c.name} tagline={c.tagline} />
+      <Home theme={theme} name={c.name} tagline={c.tagline} />
     </Frame>
   );
 }

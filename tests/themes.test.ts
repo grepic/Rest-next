@@ -22,6 +22,8 @@ const PAIRS: Array<[string, string]> = [
   ['fg', 'bg'], ['heading', 'bg'], ['muted', 'bg'], ['link', 'bg'], ['fg', 'surface'], ['muted', 'surface'], ['fg', 'surface-alt'],
   ['accent-fg', 'accent'], ['accent-fg', 'accent-hover'], ['accent-2-fg', 'accent-2'], ['header-fg', 'header-bg'],
   ['hero-fg', 'hero-bg'], ['footer-fg', 'footer-bg'], ['error', 'surface'], ['link', 'surface'],
+  // Card and band text in the modern skin (k-*).
+  ['heading', 'surface'], ['heading', 'surface-alt'], ['link', 'surface-alt'], ['muted', 'surface-alt'],
 ];
 
 describe.each(THEMES)('theme %s', (theme) => {
