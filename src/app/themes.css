@@ -1,0 +1,49 @@
+/*
+ * Three designs, switched with REST_THEME or previewed at /designy.
+ * tests/themes.test.ts checks every text/background pair for WCAG AA.
+ */
+
+[data-theme="klid"] {
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --bg: #fbf9f5; --fg: #1d1b18; --heading: #1d1b18; --muted: #5f5a52;
+  --surface: #ffffff; --surface-alt: #f1ece3; --border: #e2dbcf; --border-strong: #6f685e;
+  --link: #7a3b1d; --link-hover: #5a2a13; --focus: #7a3b1d; --error: #a4161a;
+  --accent: #1d1b18; --accent-hover: #3a352f; --accent-fg: #ffffff;
+  --accent-2: #7a3b1d; --accent-2-fg: #ffffff;
+  --header-bg: #fbf9f5; --header-fg: #1d1b18; --header-border: 1px solid #e2dbcf;
+  --hero-bg: #f1ece3; --hero-fg: #1d1b18;
+  --footer-bg: #1d1b18; --footer-fg: #f1ece3;
+  --radius: 4px; --shadow: none;
+}
+[data-theme="klid"] .card { border-width: 0 0 1px; border-radius: 0; padding: 0 0 1.25rem; background: transparent; }
+[data-theme="klid"] h1, [data-theme="klid"] h2 { font-weight: 400; }
+
+[data-theme="bistro"] {
+  --font-body: "Avenir Next", Avenir, "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --font-heading: "Trebuchet MS", "Avenir Next", system-ui, sans-serif;
+  --bg: #fff8ee; --fg: #2b2118; --heading: #3d2412; --muted: #66574a;
+  --surface: #ffffff; --surface-alt: #fbead3; --border: #f0dcc0; --border-strong: #8a7560;
+  --link: #a03a12; --link-hover: #7c2c0d; --focus: #3d2412; --error: #a4161a;
+  --accent: #b23f12; --accent-hover: #8f320e; --accent-fg: #ffffff;
+  --accent-2: #2f5d3a; --accent-2-fg: #ffffff;
+  --header-bg: #fff8ee; --header-fg: #3d2412; --header-border: 1px solid #f0dcc0;
+  --hero-bg: linear-gradient(120deg, #3d2412 0%, #7c2c0d 60%, #8f320e 100%); --hero-fg: #ffffff;
+  --footer-bg: #3d2412; --footer-fg: #fbead3;
+  --radius: 18px; --shadow: 0 8px 24px rgba(61, 36, 18, .08);
+}
+
+[data-theme="noc"] {
+  --font-body: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --font-heading: "Didot", "Bodoni 72", Georgia, serif;
+  --bg: #121212; --fg: #ece7df; --heading: #f5efe6; --muted: #b5aca0;
+  --surface: #1c1b1a; --surface-alt: #262421; --border: #34312d; --border-strong: #8d857a;
+  --link: #d9b46a; --link-hover: #f0cd85; --focus: #d9b46a; --error: #ff8a80;
+  --accent: #d9b46a; --accent-hover: #f0cd85; --accent-fg: #121212;
+  --accent-2: #ece7df; --accent-2-fg: #121212;
+  --header-bg: #121212; --header-fg: #ece7df; --header-border: 1px solid #34312d;
+  --hero-bg: #1c1b1a; --hero-fg: #f5efe6;
+  --footer-bg: #0b0b0b; --footer-fg: #b5aca0;
+  --radius: 2px; --shadow: none;
+}
+[data-theme="noc"] h1, [data-theme="noc"] h2 { letter-spacing: .01em; font-weight: 400; }
