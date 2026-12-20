@@ -50,7 +50,8 @@ function seeds(today: string): Record<string, Seed[]> {
       { title: 'Pan-seared halibut', summary: 'Spring peas, brown butter.', fields: { menu: 'menu-2', section: 'Mains', price: '$34', calories: '640', allergens: 'fish, milk', diet: 'gluten_free', weight: '10' } },
       { title: 'Burger', summary: 'Grass-fed beef, aged cheddar, brioche bun, fries.', fields: { menu: 'menu-2', section: 'Mains', price: '$19', calories: '1150', allergens: 'milk, egg, wheat, sesame', raw: '1', weight: '11' } },
       { title: 'Wild mushroom risotto', summary: '', fields: { menu: 'menu-2', section: 'Mains', price: '$24', calories: '720', allergens: 'milk', diet: 'vegetarian, gluten_free', weight: '12' } },
-      { title: 'Grilled vegetables with hummus', summary: '', fields: { menu: 'menu-2', section: 'Mains', price: '$21', calories: '540', allergens: 'sesame', diet: 'vegan, gluten_free, dairy_free', weight: '13' } },
+      { title: 'Grilled vegetables with hummus', summary: '', fields: { menu: 'menu-2', section: 'Mains', price: '$21', calories: '540', allergens: 'sesame', diet: 'vegan, gluten_free, dairy_free', weight: '13', sodium: '620', fat: '28', sat_fat: '4', carbs: '52', sugars: '11', protein: '17' } },
+      { title: 'Market greens', summary: 'Lemon vinaigrette.', fields: { menu: 'menu-2', section: 'Starters', price: '$10', calories: '150', allergens: 'none', diet: 'vegan, gluten_free, dairy_free', weight: '4' } },
       { title: 'Blueberry cobbler', summary: 'Maine blueberries, vanilla ice cream.', fields: { menu: 'menu-2', section: 'Desserts', price: '$11', calories: '590', allergens: 'milk, egg, wheat', diet: 'vegetarian', weight: '20' } },
     ],
     events: [
@@ -70,6 +71,24 @@ function seeds(today: string): Record<string, Seed[]> {
     jobs: [
       { title: 'Line cook', summary: 'Four shifts a week, health insurance after 60 days.', fields: { venue: 'locations-1', employment: 'FULL_TIME', pay: '$20–$24 an hour', apply_email: 'jobs@example.com' } },
       { title: 'Server, weekends', summary: 'Friday and Saturday nights at the wine bar.', fields: { venue: 'locations-2', employment: 'PART_TIME', pay: '$15 an hour plus tips', apply_email: 'jobs@example.com' } },
+    ],
+    team: [
+      { title: 'Alex Rivera', summary: 'Grew up cooking in San Antonio and has run the kitchen at Harbor Kitchen since 2019.', fields: { role: 'Executive Chef', venue: 'locations-1', awards: 'Best New Chef, Example City Magazine (2024)', weight: '1' } },
+      { title: 'Jamie Chen', summary: 'Bakes everything sold at Corner Coffee, starting at 4 a.m.', fields: { role: 'Pastry Chef', venue: 'locations-3', weight: '2' } },
+      { title: 'Morgan Ellis', summary: 'Picks the 80 wines on the list and pours at every wine dinner.', fields: { role: 'Wine Director', venue: 'locations-2', weight: '3' } },
+    ],
+    faq: [
+      { title: 'Is there parking?', summary: 'Metered street parking on Water Street and a public garage on Pine Street, two minutes away.', fields: { topic: 'Parking', weight: '1' } },
+      { title: 'Is there a dress code?', summary: 'No. Come as you are.', fields: { topic: 'Dress code', weight: '2' } },
+      { title: 'Do you have a kids menu?', summary: 'Yes, at Harbor Kitchen, with high chairs and crayons.', fields: { topic: 'Kids', venue: 'locations-1', weight: '3' } },
+      { title: 'Are dogs welcome?', summary: 'Dogs on a leash are welcome on the patio from May to October.', fields: { topic: 'Dogs and patio', weight: '4' } },
+      { title: 'Can I bring my own wine?', summary: 'Yes, with a $25 corkage fee per bottle, waived when you also buy a bottle from our list.', fields: { topic: 'Wine and corkage', venue: 'locations-2', weight: '5' } },
+      { title: 'Can you cook for food allergies?', summary: 'Tell your server. Our kitchen can adapt most dishes, but it handles all major allergens, so we cannot promise a dish is free of them.', fields: { topic: 'Allergies', weight: '6' } },
+    ],
+    press: [
+      { title: 'Best brunch in town', summary: 'The blueberry cobbler alone is worth the wait.', fields: { kind: 'press', outlet: 'Example City Magazine', date: '2026-05-01' } },
+      { title: 'Recommended restaurant', summary: '', fields: { kind: 'award', outlet: 'Example Dining Guide', date: '2025-11-15', venue: 'locations-1' } },
+      { title: 'Award of Excellence', summary: '', fields: { kind: 'award', outlet: 'Example Wine Review', date: '2026-07-01', venue: 'locations-2' } },
     ],
     stay: [
       { title: 'Room above the kitchen', summary: 'A bright room with a harbor view.', fields: { venue: 'locations-1', guests: '2', beds: 'Queen bed', area: '320', amenities: 'Kitchenette\nWi-Fi\nAir conditioning', price: '$189' } },

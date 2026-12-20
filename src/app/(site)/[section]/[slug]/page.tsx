@@ -35,7 +35,7 @@ export default async function DetailPage({ params }: Props) {
   const { lang, lp } = await i18n();
   const { s, item } = found;
   const f = item.fields;
-  const [dishes, venueList] = await Promise.all([s.path === 'menu' ? listOf('dishes', lang) : [], ['events', 'jobs'].includes(s.path) ? venues(lang) : []]);
+  const [dishes, venueList] = await Promise.all([s.path === 'menu' ? listOf('dishes', lang) : [], ['events', 'jobs', 'team'].includes(s.path) ? venues(lang) : []]);
   const cta = action(item, lang, lp);
   const amenities = lines(f.amenities);
   const m = meta(item, lang);

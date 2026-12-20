@@ -1,6 +1,7 @@
 import { siteConfig } from '@/lib/config';
 import { groupDishes } from '@/lib/content';
-import { allergenName, dietName, parseAllergens, parseDiets, parseUsAllergens, usAllergenName } from '@/lib/food';
+import { allergenName, dietName, NUTRITION, parseAllergens, parseDiets, parseUsAllergens, US_ALLERGENS, usAllergenName } from '@/lib/food';
+import { MenuFilter } from './MenuFilter';
 import { t } from '@/lib/i18n';
 import { currentLang } from '@/lib/lang';
 import type { Item } from '@/lib/types';
@@ -20,6 +21,13 @@ export async function Dishes({ menu, dishes }: { menu: Item; dishes: Item[] }) {
   let kcal = false;
   return (
     <div className="dishes">
+      {us && (
+        <MenuFilter
+          allergens={Object.keys(US_ALLERGENS).map((k) => [k, usAllergenName(k, lang)])}
+          diets={['vegan', 'vegetarian', 'gluten_free', 'dairy_free', 'halal', 'kosher'].map((k) => [k, dietName(k, lang)])}
+          labels={{ avoid: t(lang, 'filterAvoid'), only: t(lang, 'filterOnly'), none: t(lang, 'filterNone'), note: t(lang, 'filterNote'), shown: t(lang, 'filterShown') }}
+        />
+      )}
       {groups.map(([name, list]) => (
         <section key={name || '-'} className="dish-group">
           {name && <h2>{name}</h2>}
@@ -41,10 +49,16 @@ export async function Dishes({ menu, dishes }: { menu: Item; dishes: Item[] }) {
                 if (nums.length) allergens = <abbr title={nums.map((n) => allergenName(n, lang)).join(', ')} className="allergens">({nums.join(', ')})</abbr>;
               }
               return (
-                <li key={d.id}>
+                <li key={d.id} data-dish="" data-allergens={f.allergens ?? ''} data-diet={f.diet ?? ''}>
                   <div className="dish-head"><span className="dish-name">{d.title}{isRaw ? '*' : ''}</span><span className="dish-price">{f.price}</span></div>
                   {d.summary && <p>{d.summary}</p>}
                   {(info || allergens) && <p className="meta">{info}{info && allergens ? ' ' : ''}{allergens}</p>}
+                  {NUTRITION.some(([k]) => f[k]) && (
+                    <details className="nutrition">
+                      <summary>{t(lang, 'nutrition')}</summary>
+                      <dl>{NUTRITION.filter(([k]) => f[k]).map(([k, unit]) => <div key={k}><dt>{t(lang, `nutrition.${k}`)}</dt><dd>{Number(f[k]).toLocaleString('en-US')} {unit}</dd></div>)}</dl>
+                    </details>
+                  )}
                 </li>
               );
             })}

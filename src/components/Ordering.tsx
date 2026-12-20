@@ -3,6 +3,7 @@ import { t } from '@/lib/i18n';
 import { currentLang } from '@/lib/lang';
 import { ORDER_SERVICES } from '@/lib/reviews';
 import type { Item } from '@/lib/types';
+import { Embed } from './Embed';
 
 export function hasOrdering(venue: Item): boolean {
   const f = venue.fields;
@@ -18,6 +19,7 @@ export async function Ordering({ venue }: { venue: Item }) {
   const label = (k: string, name: string) => k === 'order_online' ? t(lang, 'orderOnline') : k === 'order_catering' ? t(lang, 'orderCatering') : t(lang, 'orderOn', name);
   return (
     <div className="ordering">
+      <Embed url={f.order_embed} title={t(lang, 'orderOnline')} lang={lang} />
       {(links.length > 0 || isSafeUrl(f.waitlist_url)) && (
         <p className="actions-row">
           {links.map(([k, name], i) => (

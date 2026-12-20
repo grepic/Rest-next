@@ -26,7 +26,7 @@ jobs:
         run: |
           npx next start -p 3000 &
           for i in $(seq 1 30); do curl -sf http://localhost:3000/ > /dev/null && break; sleep 1; done
-          for p in / /locations /locations/harbor-kitchen /menu /menu/dinner /gift-cards /catering /private-events /stay /events /jobs /reservations "/reservations?type=catering&item=catering-1" /designs /preview/calm /preview/bistro /preview/night /es /es/menu/dinner /es/locations/harbor-kitchen; do
+          for p in / /locations /locations/harbor-kitchen /menu /menu/dinner /gift-cards /catering /private-events /stay /events /jobs /reservations "/reservations?type=catering&item=catering-1" /designs /preview/calm /preview/bistro /preview/night /es /es/menu/dinner /es/locations/harbor-kitchen /team /team/alex-rivera /faq /press /es/faq; do
             code=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:3000$p")
             echo "$code $p"; test "$code" = 200
           done
@@ -38,4 +38,8 @@ jobs:
           curl -s http://localhost:3000/menu/dinner | grep -q '"@type":"MenuItem"'
           curl -s http://localhost:3000/menu/dinner | grep -q 'Contains: Milk'
           curl -s http://localhost:3000/locations/harbor-kitchen | grep -q 'Order online for pickup'
+          curl -s http://localhost:3000/menu/dinner | grep -q 'Leave out dishes with'
+          curl -s http://localhost:3000/menu/dinner | grep -q 'sodiumContent'
+          curl -s http://localhost:3000/locations/harbor-kitchen | grep -q 'class="open-now'
+          curl -s http://localhost:3000/faq | grep -q '"@type":"FAQPage"'
           ! curl -s http://localhost:3000/ | grep -qi 'wolt\|foodora'

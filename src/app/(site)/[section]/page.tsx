@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Cards, MenuList } from '@/components/Cards';
+import { FaqList, faqJsonLd, PressList, pressOrder } from '@/components/Guests';
+import { JsonLd } from '@/components/JsonLd';
 import { siteConfig } from '@/lib/config';
 import { currentMenus, openJobs, upcoming } from '@/lib/content';
 import { t } from '@/lib/i18n';
@@ -35,7 +37,12 @@ export default async function SectionPage({ params }: Props) {
         <h1>{t(lang, `section.${s.path}`)}</h1>
         <p className="lead">{t(lang, `intro.${s.path}`)}</p>
       </header>
-      <div className="block-tight">{items.length ? (s.path === 'menu' ? <MenuList menus={items} /> : <Cards items={items} />) : <p>{t(lang, 'nothingYet')}</p>}</div>
+      {s.path === 'faq' && items.length > 0 && <JsonLd data={faqJsonLd(items)} />}
+      <div className="block-tight">{!items.length ? <p>{t(lang, 'nothingYet')}</p>
+        : s.path === 'menu' ? <MenuList menus={items} />
+          : s.path === 'faq' ? <FaqList items={items} />
+            : s.path === 'press' ? <PressList items={pressOrder(items)} lang={lang} />
+              : <Cards items={items} />}</div>
     </div>
   );
 }

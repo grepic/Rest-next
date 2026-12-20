@@ -15,6 +15,7 @@ export interface LdContext {
   dishes?: Item[];
   notices?: Item[];
   venues?: Item[];
+  press?: Item[];
 }
 
 function iso(value: string | undefined): string | undefined {
@@ -33,6 +34,15 @@ export function organization(ctx: LdContext): Record<string, unknown> {
     url: ctx.url('/'),
     subOrganization: (ctx.venues ?? []).map((v) => ({ '@type': v.fields.kind || 'Restaurant', name: v.title, url: ctx.url(`/locations/${v.slug}`) })),
   });
+}
+
+const NUTRITION_LD: Array<[string, string, string]> = [['calories', 'calories', ' calories'], ['sodium', 'sodiumContent', ' mg'], ['fat', 'fatContent', ' g'], ['sat_fat', 'saturatedFatContent', ' g'], ['carbs', 'carbohydrateContent', ' g'], ['sugars', 'sugarContent', ' g'], ['protein', 'proteinContent', ' g']];
+
+/** NutritionInformation for a dish, or undefined. */
+export function nutritionLd(f: Record<string, string>): Record<string, string> | undefined {
+  const out: Record<string, string> = {};
+  for (const [k, prop, unit] of NUTRITION_LD) if (f[k]) out[prop] = `${f[k]}${unit}`;
+  return Object.keys(out).length ? { '@type': 'NutritionInformation', ...out } : undefined;
 }
 
 export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<string, unknown> {
@@ -65,6 +75,7 @@ export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<str
         priceRange: f.price_range || undefined,
         potentialAction: ORDER_SERVICES.some(([k]) => isSafeUrl(f[k])) ? { '@type': 'OrderAction', target: ORDER_SERVICES.map(([k]) => f[k]).filter((u) => isSafeUrl(u)) } : undefined,
         sameAs: [f.instagram, f.facebook, ...reviewLinks(f).map((l) => l.url)].filter(Boolean),
+        award: (ctx.press ?? []).filter((p) => p.fields.kind === 'award' && (!p.fields.venue || p.fields.venue === item.id)).map((p) => `${p.title} (${p.fields.outlet})`),
         parentOrganization: org,
       });
     }
@@ -84,7 +95,7 @@ export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<str
             description: d.summary || undefined,
             suitableForDiet: parseDiets(d.fields.diet).map((k) => DIETS[k].schema).filter(Boolean),
             offers: priceNumber(d.fields.price) ? { '@type': 'Offer', price: priceNumber(d.fields.price), priceCurrency: priceCurrency(d.fields.price, siteConfig().currency) } : undefined,
-            nutrition: d.fields.calories ? { '@type': 'NutritionInformation', calories: `${d.fields.calories} calories` } : undefined,
+            nutrition: nutritionLd(d.fields),
           })),
         })),
       });
@@ -118,6 +129,18 @@ export function jsonLd(item: Item, section: Section, ctx: LdContext): Record<str
     case 'gift-cards':
     case 'catering':
       return clean({ ...base, '@type': 'Offer', category: section.path === 'catering' ? 'Catering' : 'Gift card', price: priceNumber(f.price) || undefined, priceCurrency: priceNumber(f.price) ? priceCurrency(f.price, siteConfig().currency) : undefined });
+    case 'team': {
+      const venue = (ctx.venues ?? []).find((v) => v.id === f.venue);
+      return clean({
+        ...base,
+        '@type': 'Person',
+        jobTitle: f.role,
+        image: item.image,
+        worksFor: venue ? { '@type': 'Restaurant', name: venue.title } : undefined,
+        award: lines(f.awards),
+        sameAs: /^https:\/\/(www\.)?instagram\.com\//.test(f.instagram ?? '') ? [f.instagram] : undefined,
+      });
+    }
     case 'private-events':
       return clean({ ...base, maximumAttendeeCapacity: Math.max(+f.capacity_seated || 0, +f.capacity_standing || 0) || undefined });
     default:

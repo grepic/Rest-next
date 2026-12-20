@@ -101,3 +101,23 @@ export function priceCurrency(text: string | undefined, fallback = 'USD'): strin
   if (/\$|usd/i.test(text ?? '')) return 'USD';
   return fallback;
 }
+
+/**
+ * Whether a dish suits a guest who avoids some US allergens and wants some diet labels.
+ * A dish with no allergen information never passes an allergen filter: unknown is not safe.
+ * Write "none" on a dish that was checked and has no major allergens. Same rules as Allergens::fits().
+ */
+export function fits(allergens: string | undefined, diet: string | undefined, avoid: string[], need: string[]): boolean {
+  const a = avoid.filter((k) => k in US_ALLERGENS);
+  if (a.length) {
+    const text = (allergens ?? '').trim().toLowerCase();
+    if (!text) return false;
+    const has = parseUsAllergens(text);
+    if (a.some((k) => has.includes(k))) return false;
+  }
+  const diets = parseDiets(diet);
+  return need.filter((k) => k in DIETS).every((k) => diets.includes(k));
+}
+
+/** Nutrition facts of a dish: [key, value with unit]. */
+export const NUTRITION: Array<[string, string]> = [['sodium', 'mg'], ['fat', 'g'], ['sat_fat', 'g'], ['carbs', 'g'], ['sugars', 'g'], ['protein', 'g']];

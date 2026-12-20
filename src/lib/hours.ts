@@ -83,3 +83,63 @@ export function hoursSchema(text?: string): Array<Record<string, unknown>> {
     closes: s.closes,
   }));
 }
+
+export interface OpenStatus { known: boolean; open: boolean; until: string; next: string; inDays: number }
+
+const mins = (hm: string) => { const [h, i] = hm.split(':').map(Number); return h * 60 + i; };
+const fmt = (m: number) => `${String(Math.floor((m % 1440) / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+/** Opening intervals per weekday (0 = Monday) in minutes; a close at or before the opening runs past midnight. */
+export function intervals(text?: string): Array<Array<[number, number]>> {
+  const out: Array<Array<[number, number]>> = [[], [], [], [], [], [], []];
+  for (const s of parseHours(text)) {
+    const o = mins(s.opens);
+    let c = mins(s.closes);
+    if (c <= o) c += 1440;
+    for (const d of s.dayOfWeek) out[DAYS.indexOf(d)].push([o, c]);
+  }
+  out.forEach((l) => l.sort((a, b) => a[0] - b[0]));
+  return out;
+}
+
+/** Wall-clock weekday (0 = Monday) and minute in a time zone. */
+export function wallClock(now: Date, timeZone: string): { dow: number; min: number } {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(get('weekday'));
+  return { dow, min: Number(get('hour')) * 60 + Number(get('minute')) };
+}
+
+/**
+ * Whether a venue is open, and when it closes or next opens. Same rules as
+ * OpeningHours::status() in rest-wordpress and rest-drupal. `today` overrides
+ * today's hours (a holiday notice): { closed: true } or { opens, closes }.
+ */
+export function openStatus(text: string | undefined, dow: number, min: number, today?: { closed?: boolean; opens?: string; closes?: string }): OpenStatus {
+  const days = intervals(text);
+  if (!days.some((d) => d.length) && !today) return { known: false, open: false, until: '', next: '', inDays: 0 };
+  if (today) {
+    const ok = !today.closed && /^\d{1,2}:\d{2}$/.test(today.opens ?? '') && /^\d{1,2}:\d{2}$/.test(today.closes ?? '');
+    if (!ok) days[dow] = [];
+    else {
+      const o = mins(today.opens!);
+      let c = mins(today.closes!);
+      if (c <= o) c += 1440;
+      days[dow] = [[o, c]];
+    }
+  }
+  for (const [, c] of days[(dow + 6) % 7]) if (c > 1440 && min < c - 1440) return { known: true, open: true, until: fmt(c), next: '', inDays: 0 };
+  for (const [o, c] of days[dow]) if (min >= o && min < c) return { known: true, open: true, until: fmt(c), next: '', inDays: 0 };
+  for (let add = 0; add < 8; add++) {
+    for (const [o] of days[(dow + add) % 7]) if (add > 0 || o > min) return { known: true, open: false, until: '', next: fmt(o), inDays: add };
+  }
+  return { known: true, open: false, until: '', next: '', inDays: 0 };
+}
+
+/** "22:00" as "10 PM" (12-hour clock) or "22:00". */
+export function clock(hm: string, twelve = true): string {
+  if (!twelve) return hm;
+  const [h, i] = hm.split(':').map(Number);
+  if (h === 0 && i === 0) return 'midnight';
+  return `${h % 12 === 0 ? 12 : h % 12}${i ? `:${String(i).padStart(2, '0')}` : ''} ${h >= 12 ? 'PM' : 'AM'}`;
+}

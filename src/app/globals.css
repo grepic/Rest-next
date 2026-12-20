@@ -163,3 +163,20 @@ body { margin: 0; }
 .inline-form { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .25rem; }
 .inline-form input { flex: 1 1 12rem; min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--border-strong); border-radius: var(--radius); font: inherit; }
 .site-footer .newsletter .meta { color: inherit; opacity: .85; }
+
+/* Menu filter, nutrition, open now, team, FAQ, press, widgets. */
+.dish-filter fieldset { border: 1px solid currentColor; border-radius: 6px; margin: 0 0 .75rem; padding: .5rem .75rem; }
+.dish-filter label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; margin-right: .75rem; }
+.nutrition dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .25rem 1rem; margin: .25rem 0 0; }
+.nutrition dt { font-weight: 600; }
+.nutrition dd { margin: 0; }
+.open-now { font-weight: 700; }
+.open-now.is-open::before { content: "● "; color: #1a7f37; }
+.open-now.is-closed::before { content: "● "; color: #a40e26; }
+.faq details { border-bottom: 1px solid currentColor; padding: .75rem 0; }
+.faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.press { list-style: none; padding: 0; }
+.press li { margin-bottom: 1rem; }
+.press-award strong::before { content: "★ "; }
+.embed iframe { display: block; max-width: 100%; }
+[hidden] { display: none !important; }

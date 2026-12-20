@@ -38,6 +38,19 @@ checks every text color against its background for WCAG AA contrast.
   major allergens, plus the allergy notice, the raw or undercooked advisory and
   the 2,000-calorie statement. `REST_MARKET=eu` or `cz` shows the 14 EU
   allergens as numbers with a legend instead.
+- Menu filter on US menus: "leave out peanuts, show only vegan". Dishes without
+  allergen information are left out while a filter is on; the full menu stays
+  in the page, so it works without JavaScript. Optional nutrition facts
+  (sodium, fat, carbs, sugars, protein) under each dish and in structured data.
+- "Open now · closes 10 PM" on location pages, from the hours and today's
+  holiday notice, in the restaurant's time zone (`REST_TIMEZONE`).
+- Booking and ordering widgets in the page (`booking_embed`, `order_embed`),
+  framed and sandboxed only from OpenTable, Resy, Tock, SevenRooms, Toast,
+  Square, ChowNow, Olo, Yelp or Waitwhile over https.
+- `/team` (chef and team, Person structured data, "Meet the team" on each
+  location), `/faq` (parking, dress code, kids, dogs, corkage, allergies, with
+  FAQPage structured data and "Good to know" on each location) and `/press`
+  (awards first, then press; awards in the Restaurant structured data).
 - `/reservations`: one phone-friendly form for tables, gift cards, private
   events, catering and rooms. Checked on the server, then sent to the CMS,
   which validates it again, stores it and emails the location and the guest.
